@@ -41,14 +41,14 @@
 
   <main class="workspace">
     <section class="editor-card" aria-labelledby="editor-heading">
-      <div class="section-head"><h2 id="editor-heading">实时排版</h2><div class="editor-actions"><button id="undo" class="icon-action" type="button" title="撤销公式编辑" aria-label="撤销" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg></button><button id="redo" class="icon-action" type="button" title="重做公式编辑" aria-label="重做" disabled><svg class="icon" aria-hidden="true"><use href="#icon-redo"/></svg></button><span class="action-separator" aria-hidden="true"></span><button id="clear" class="text-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg>清空</button></div></div>
+      <div class="section-head"><h2 id="editor-heading">实时排版</h2><div class="editor-actions"><button id="new-line" class="text-button" type="button" title="在光标处换行（Enter）" disabled>换行</button><button id="delete-line" class="text-button" type="button" aria-label="删除当前公式行" title="删除当前公式行" disabled>删行</button><button id="delete-slot" class="text-button" type="button" title="删除选中的空位（Backspace / Delete）" disabled>删除空位</button><button id="undo" class="icon-action" type="button" title="撤销公式编辑" aria-label="撤销" disabled><svg class="icon" aria-hidden="true"><use href="#icon-undo"/></svg></button><button id="redo" class="icon-action" type="button" title="重做公式编辑" aria-label="重做" disabled><svg class="icon" aria-hidden="true"><use href="#icon-redo"/></svg></button><span class="action-separator" aria-hidden="true"></span><button id="clear" class="text-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#icon-trash"/></svg>清空</button></div></div>
       <div class="formula-tools" aria-label="插入公式结构">
-        <button type="button" data-insert="\frac{#0}{#0}" aria-label="插入分数" disabled><svg class="icon" aria-hidden="true"><use href="#icon-fraction"/></svg><span>分数</span></button>
+        <button type="button" data-insert="\frac{#0}{#?}" aria-label="插入分数" disabled><svg class="icon" aria-hidden="true"><use href="#icon-fraction"/></svg><span>分数</span></button>
         <button type="button" data-insert="\sqrt{#0}" aria-label="插入根号" disabled><svg class="icon" aria-hidden="true"><use href="#icon-root"/></svg><span>根号</span></button>
-        <button type="button" data-insert="#@^{#0}" aria-label="插入上标" disabled><svg class="icon" aria-hidden="true"><use href="#icon-superscript"/></svg><span>上标</span></button>
-        <button type="button" data-insert="#@_{#0}" aria-label="插入下标" disabled><svg class="icon" aria-hidden="true"><use href="#icon-subscript"/></svg><span>下标</span></button>
-        <button type="button" data-insert="\sum_{#0}^{#0}#0" aria-label="插入求和" disabled><svg class="icon" aria-hidden="true"><use href="#icon-sum"/></svg><span>求和</span></button>
-        <button type="button" data-insert="\int_{#0}^{#0}#0\,\mathrm{d}x" aria-label="插入积分" disabled><svg class="icon" aria-hidden="true"><use href="#icon-integral"/></svg><span>积分</span></button>
+        <button type="button" data-insert="#@^{#?}" aria-label="插入上标" disabled><svg class="icon" aria-hidden="true"><use href="#icon-superscript"/></svg><span>上标</span></button>
+        <button type="button" data-insert="#@_{#?}" aria-label="插入下标" disabled><svg class="icon" aria-hidden="true"><use href="#icon-subscript"/></svg><span>下标</span></button>
+        <button type="button" data-insert="\sum_{#?}^{#?}#0" aria-label="插入求和" disabled><svg class="icon" aria-hidden="true"><use href="#icon-sum"/></svg><span>求和</span></button>
+        <button type="button" data-insert="\int_{#?}^{#?}#0\,\mathrm{d}x" aria-label="插入积分" disabled><svg class="icon" aria-hidden="true"><use href="#icon-integral"/></svg><span>积分</span></button>
         <button id="matrix-toggle" type="button" title="插入或编辑矩阵" aria-label="插入或编辑矩阵" aria-expanded="false" aria-controls="matrix-panel" disabled><svg class="icon" aria-hidden="true"><use href="#icon-matrix"/></svg><span>矩阵</span></button>
         <button type="button" data-insert="\left|#0\right|" aria-label="插入模" disabled><svg class="icon" aria-hidden="true"><use href="#icon-absolute"/></svg><span>模</span></button>
       </div>
@@ -92,7 +92,7 @@
   <section class="shortcuts-panel" aria-labelledby="shortcuts-heading"><h3 id="shortcuts-heading">快捷键</h3><p class="shortcut-platform">Windows / Linux 使用 Ctrl，macOS 使用 ⌘；Alt 在 Mac 键盘上对应 ⌥。编辑快捷键作用于当前获得焦点的公式或输入框。</p>
     <div class="shortcut-group"><h4>导航与选择</h4><dl class="shortcut-list">
       <dt><kbd>Shift</kbd> / 屏幕 <kbd>⇧</kbd></dt><dd>按住实体 Shift 切换次级符号；屏幕 ⇧ 单击切换下一次输入，双击锁定，再点取消。</dd>
-      <dt><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></dt><dd>前往下一个 / 上一个模板空位；没有空位时按页面顺序移动焦点。</dd>
+      <dt><kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd></dt><dd>前往下一个或上一个空位。选中方框后可输入、再插入模板，或用“删除空位”、Backspace、Delete 移除。填完后 Tab 离开公式框。</dd>
       <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>在公式结构中移动光标，例如分子、分母和上下标。</dd>
       <dt><kbd>Shift</kbd> + 方向键</dt><dd>沿对应方向扩展选区。</dd>
       <dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>移到公式首尾；加 Shift 扩展选区。Mac 也可用 ⌘ + ← / →。</dd>
@@ -107,6 +107,7 @@
       <dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd></dt><dd>粘贴剪贴板内容。</dd>
       <dt><kbd>Backspace</kbd> / <kbd>Delete</kbd></dt><dd>删除光标前 / 后的内容，或删除选区。</dd>
       <dt><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></dt><dd>复制整条公式与补充说明，与编辑区的“复制公式与说明”按钮相同。</dd>
+      <dt><kbd>Enter</kbd></dt><dd>在公式框中换行。上下方向键移动到相邻行，空行可用退格删除，也可点“删行”删除光标所在行。</dd>
     </dl></div>
     <div class="shortcut-group"><h4>公式结构与命令输入</h4><dl class="shortcut-list">
       <dt><kbd>^</kbd> / <kbd>_</kbd> / <kbd>/</kbd></dt><dd>在公式中输入上标 / 下标 / 分数。</dd>

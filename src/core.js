@@ -31,6 +31,56 @@
     return result;
   }
 
+  // Recognize row breaks outside TeX groups, environments, and math delimiters.
+  // A physical newline inside an existing TeX structure is only formatting.
+  function multilineLatex(source) {
+    if (source.length > MAX_SOURCE_LENGTH) return source;
+    const breaks = [], newlines = [];
+    let braces = 0, environments = 0, fences = 0, delimiter = "";
+    const atTop = () => !braces && !environments && !fences && !delimiter;
+    for (const match of source.matchAll(/\\(?:begin|end)\s*\{[^{}]*\}|\\[a-zA-Z]+|\\[^\r\n]|%[^\r\n]*|\$\$?|\r\n|[\r\n{}]/g)) {
+      const token = match[0];
+      if (/^\\begin\s*\{/.test(token)) environments += 1;
+      else if (/^\\end\s*\{/.test(token)) environments -= 1;
+      else if (token === "\\left") fences += 1;
+      else if (token === "\\right") fences -= 1;
+      else if (token === "{") braces += 1;
+      else if (token === "}") braces -= 1;
+      else if (token === "\\[" || token === "\\(" || token.startsWith("$")) {
+        if (!delimiter) delimiter = token === "\\[" ? "\\]" : token === "\\(" ? "\\)" : token;
+        else if (token === delimiter) delimiter = "";
+      } else if (delimiter && token === delimiter) delimiter = "";
+      else if (atTop() && token === "\\\\") breaks.push(match.index);
+      else if (atTop() && /[\r\n]/.test(token[0])) newlines.push({ start: match.index, end: match.index + token.length });
+    }
+    if (!atTop()) return source;
+    if (breaks.length) return "\\begin{gathered}\n" + source + "\n\\end{gathered}";
+    if (!newlines.length) return source;
+    const rows = [];
+    let start = 0;
+    for (const line of newlines) {
+      rows.push(source.slice(start, line.start));
+      start = line.end;
+    }
+    rows.push(source.slice(start));
+    const first = rows.findIndex((row) => row.trim());
+    if (first < 0) return source;
+    let end = rows.length;
+    while (end > first && !rows[end - 1].trim()) end -= 1;
+    const formulas = [];
+    for (const row of rows.slice(first, end)) {
+      // A braced argument on the next physical line, or an argument after a
+      // bare structural command, continues the current LaTeX formula.
+      if (formulas.length &&
+          /\\(?:(?:[dtc]?frac|binom)(?:\s*\{[^{}]*\})?|sqrt(?:\s*\[[^\[\]]*\])?|text|operatorname)\s*$/.test(formulas.at(-1))) {
+        formulas[formulas.length - 1] += "\n" + row;
+      } else formulas.push(row);
+    }
+    // Standalone display environments already determine their own row layout.
+    if (formulas.length < 2 || formulas.some((row) => /^\s*\\begin\{(?:align|gather|multline|eqnarray|equation)\*?\}/.test(row))) return source;
+    return "\\begin{gathered}\n" + formulas.map(normalizeSource).join("\n\\\\\n") + "\n\\end{gathered}";
+  }
+
   function analyzeSource(source) {
     if (source.length > MAX_SOURCE_LENGTH) {
       return { valid: false, preview: false, code: "length", message: "公式超过 10000 字符，已暂停预览和复制。原文仍在源码区，请缩短后重试。" };
@@ -69,15 +119,18 @@
     return source.trim().length > 0 && analyzeSource(source).valid && note.length <= MAX_NOTE_LENGTH;
   }
 
-  function buildPayload(source, note, includeNote = true) {
+  function buildPayload(source, note, includeNote = true, displaySource = source) {
     if (!canCopy(source, note)) throw new RangeError("Formula is empty or exceeds the supported input limits");
-    if (!includeNote) return source.trim();
-    const parts = ["请先复述下面的公式，说明分式、上下标、求和或积分的作用范围；遇到不明确的符号请指出，再根据补充说明回答。", "", "公式（LaTeX）：", "\\[", source.trim(), "\\]"];
+    const formula = displaySource.trim();
+    if (!includeNote) return formula;
+    const parts = ["请先复述下面的公式，说明分式、上下标、求和或积分的作用范围；遇到不明确的符号请指出，再根据补充说明回答。", "", "公式（LaTeX）："];
+    if (/^(?:\s|%[^\r\n]*(?:\r\n?|\n))*\\begin\s*\{(?:align|gather|multline|eqnarray|equation)\*?\}/.test(formula)) parts.push(formula);
+    else parts.push("\\[", formula, "\\]");
     if (note.trim()) parts.push("", "补充说明：", note.trim());
     return parts.join("\n");
   }
 
-  const api = Object.freeze({ MAX_SOURCE_LENGTH, MAX_NOTE_LENGTH, MAX_NESTING, MAX_COMMAND_CHAIN, normalizeSource, analyzeSource, canCopy, buildPayload });
+  const api = Object.freeze({ MAX_SOURCE_LENGTH, MAX_NOTE_LENGTH, MAX_NESTING, MAX_COMMAND_CHAIN, normalizeSource, multilineLatex, analyzeSource, canCopy, buildPayload });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.FormulaDeskCore = api;
 })(typeof window === "undefined" ? {} : window);

@@ -53,7 +53,9 @@ kbd { display: inline-block; min-width: 19px; padding: 1px 5px; border: 1px soli
 .formula-tools button:active:not(:disabled) { background: var(--tint); box-shadow: none; }
 .mathfield-host { min-height: 184px; padding: 28px 28px; display: flex; align-items: center; }
 .mathfield-host > p { font-size: 13px; color: var(--muted); padding: 12px; line-height: 1.9; }
-math-field { display: block; width: 100%; min-width: 0; min-height: 76px; padding: 14px 10px; background: var(--paper); color: var(--ink); border: 0; border-radius: 10px; font-size: 32px; --caret-color: var(--blue); --selection-background-color: #dce6ff; --contains-highlight-background-color: #edf2fe; --placeholder-color: #8a8a94; --placeholder-opacity: 1; --primary: var(--blue); }
+math-field { display: block; width: 100%; min-width: 0; min-height: 76px; --formula-ink-inset: 6px; padding: calc(14px - var(--formula-ink-inset)) 10px; background: var(--paper); color: var(--ink); border: 0; border-radius: 10px; font-size: 32px; --caret-color: var(--blue); --selection-color: var(--ink); --selection-background-color: #dce6ff; --contains-highlight-background-color: #edf2fe; --placeholder-color: #8a8a94; --placeholder-opacity: 1; --primary: var(--blue); }
+/* Keep glyphs that extend past MathLive's measured line inside its scroll area. */
+math-field::part(content) { padding-block: var(--formula-ink-inset); }
 math-field:focus-within { outline: 2px solid #cbd9fa; outline-offset: 5px; }
 math-field::part(placeholder) { color: #7c8492; }
 math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { display: none; }
@@ -199,7 +201,7 @@ html.desktop { scrollbar-gutter: auto; }
 .desktop .formula-tools button { padding: 4px 2px; min-height: 32px; }
 .desktop .formula-tools button span { display: none; }
 .desktop .mathfield-host { min-height: 66px; padding: 6px 12px; }
-.desktop math-field { font-size: 28px; min-height: 52px; padding-block: 6px; }
+.desktop math-field { font-size: 28px; min-height: 52px; padding-block: 0; }
 /* Reserve the empty prompt's line box while allowing taller math to grow. */
 .desktop math-field::part(content) { min-height: 1lh; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #b9c1cf transparent; }
 .desktop .editor-foot { padding: 2px 6px; min-height: 34px; gap: 3px; }

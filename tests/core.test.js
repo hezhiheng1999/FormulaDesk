@@ -57,6 +57,36 @@ test("empty formula and wrapper normalization", () => {
   assert.equal(core.canCopy(core.normalizeSource("$$ $$"), "note"), false);
   assert.equal(core.canCopy("x", ""), true);
 });
+
+test("top-level line breaks become independent formulas for preview and copy", () => {
+  const input = "\\[a=1\\]\r\n\r\n\\[b=2\\]";
+  assert.equal(core.multilineLatex(input), "\\begin{gathered}\na=1\n\\\\\n\n\\\\\nb=2\n\\end{gathered}");
+  assert.equal(core.buildPayload("a \\\\ b", "", false, core.multilineLatex("a \\\\ b")),
+    "\\begin{gathered}\na \\\\ b\n\\end{gathered}");
+  assert.match(core.multilineLatex("a=1% comment\nb=2"), /comment\n\\\\\nb=2/);
+  const aligned = "\\begin{align*}a&=1\\\\b&=2\\end{align*}";
+  assert.ok(core.buildPayload(aligned, "", true).endsWith("\n" + aligned));
+  const commented = "% two equations\n" + aligned.replace("\\begin{", "\\begin {");
+  assert.ok(core.buildPayload(commented, "", true).endsWith("\n" + commented));
+});
+
+test("multiline preview leaves breaks within TeX structures alone", () => {
+  for (const input of ["\\frac{a+\nb}{c}", "\\begin{aligned}\na&=1\\\\\nb&=2\n\\end{aligned}",
+    "\\left(\na+b\n\\right)", "\\text{a\\\\b}", "\\begin{matrix}a&b\\\\c&d\\end{matrix}"]) {
+    assert.equal(core.multilineLatex(input), input);
+  }
+});
+
+test("physical breaks between LaTeX commands and arguments do not split formulas", () => {
+  for (const input of ["\\frac\n{a}{b}", "\\frac{a}\n{b}", "\\frac{a}\nb", "\\frac\n{a}\nb", "\\sqrt\n{x}", "\\sqrt\nx"]) {
+    assert.equal(core.multilineLatex(input), input);
+    assert.equal(core.buildPayload(input, "", false), input);
+  }
+  assert.equal(core.multilineLatex("a=1\n{x}=2"), "\\begin{gathered}\na=1\n\\\\\n{x}=2\n\\end{gathered}");
+  const matrix = "\\begin{matrix}1&2\\\\3&4\\end{matrix}";
+  assert.equal(core.multilineLatex("a=1\n" + matrix + "\nc=3"),
+    "\\begin{gathered}\na=1\n\\\\\n" + matrix + "\n\\\\\nc=3\n\\end{gathered}");
+});
 test("escaped closing delimiters are not stripped", () => {
   assert.equal(core.normalizeSource("$x\\$"), "$x\\$");
   assert.equal(core.normalizeSource("$$x\\$$"), "$$x\\$$");

@@ -166,7 +166,7 @@ def render():
     replacements = {
         "<!-- THIRD_PARTY_LICENSE -->": "<!--\n" + notices + "\n-->",
         "<!-- APP_VERSION -->": app_version,
-        "<!-- FONT_STYLES -->": "<style>\n" + fonts_css + "\n</style>",
+        "<!-- FONT_STYLES -->": '<style id="mathlive-fonts">\n' + fonts_css + "\n</style>",
         "<!-- APP_STYLES -->": "<style>\n" + text_file(ROOT / "src" / "app.css") + "\n</style>",
         "<!-- MATHLIVE_SCRIPT -->": script(assets["mathlive.min.js"].decode("utf-8")),
         "<!-- CORE_SCRIPT -->": script(text_file(ROOT / "src" / "core.js")),

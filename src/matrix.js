@@ -92,6 +92,7 @@
       if (canEdit()) mf.focus();
     }
     byId("matrix-close").onclick = close;
+    byId("matrix-insert").addEventListener("pointerdown", (event) => { if (event.button === 0) event.preventDefault(); });
     byId("matrix-insert").onclick = () => {
       if (!canEdit()) return;
       let latex;

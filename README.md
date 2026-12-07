@@ -19,9 +19,9 @@
 
 ## 获取与打开
 
-**Windows 浮窗：** 从[发布页](https://github.com/hezhiheng1999/FormulaDesk/releases/latest)下载 `formuladesk-1.6.0-win-x64.zip`，完整解压到可写文件夹，双击 `FormulaDesk.exe`。需要 Windows 10/11 x64、.NET Framework 4.8 系列及系统 WebView2 Runtime；本机实测 Windows 11。浮窗默认置顶，点击图钉可关闭；复制后点击目标应用输入框粘贴。Release 单独附带的 EXE 是主程序，需要 ZIP 中的同目录资源和组件，不能单独运行。
+**Windows 浮窗：** 从[发布页](https://github.com/hezhiheng1999/FormulaDesk/releases/latest)下载 `formuladesk-1.7.0-win-x64.zip`，完整解压到可写文件夹，双击 `FormulaDesk.exe`。需要 Windows 10/11 x64、.NET Framework 4.8 系列及系统 WebView2 Runtime；本机实测 Windows 11。浮窗默认置顶，点击图钉可关闭；复制后点击目标应用输入框粘贴。Release 单独附带的 EXE 是主程序，需要 ZIP 中的同目录资源和组件，不能单独运行。
 
-**独立网页：** 下载 `formuladesk-1.6.0-portable.zip`，完整解压，双击 `index.html`。Windows 也可双击 `open-formuladesk.cmd`。不要直接运行压缩包内的文件。
+**独立网页：** 下载 `formuladesk-1.7.0-portable.zip`，完整解压，双击 `index.html`。Windows 也可双击 `open-formuladesk.cmd`。不要直接运行压缩包内的文件。
 
 如果拿到的是已制作好的 source ZIP，其中也带有成品 HTML，可以直接打开。通过 Git 克隆源码则先按下面步骤构建；仓库不保存自动生成的 HTML。
 
@@ -37,8 +37,8 @@ python build.py
 
 ## 使用
 
-1. 在公式区打字，或用分数、根号、上下标等模板与数学键盘。按 Tab 跳过模板空位。
-2. 可在 LaTeX 源码区粘贴已有公式。裸源码、完整的数学分隔符和单个 LaTeX 代码块都能处理。
+1. 在公式区打字，或用分数、根号、上下标等模板与数学键盘。选中方框后可接着插入下一层模板，按 Tab 跳到下一处。可以按 Enter 换行，也可删除光标所在的公式行。
+2. 可在公式框粘贴已有 LaTeX 继续编辑，也可在源码区粘贴。支持裸源码、完整的数学分隔符和单个 LaTeX 代码块。
 3. 在“补充说明”写上变量含义、单位或问题。
 4. “复制公式与说明”会添加先复述公式、指出歧义的提示；“仅复制 LaTeX”只复制公式。Ctrl/Command+Enter 也可发起复制。
 5. 在目标输入框粘贴，核对文本后再发送。工具不会自动发送内容。
@@ -49,7 +49,7 @@ python build.py
 
 ### 公式库与矩阵
 
-常用公式包含 12 个领域、各 30 条预设，可搜索、翻页。在“管理”里可以新增领域和公式，直接输入公式，修改内置或自建公式的名称、LaTeX 和说明，重命名领域及调整顺序。点击“保存修改”集中保存；“取消修改”放弃本轮修改。浏览和管理库不会替换当前工作区，只有载入公式时才替换。
+常用公式包含 12 个领域，可搜索、翻页。相干光通信有 42 条预设，每条一个关系，其他领域各 30 条。在“管理”里可以新增领域和公式，直接输入公式，修改内置或自建公式的名称、LaTeX 和说明，重命名领域及调整顺序。点击“保存修改”集中保存；“取消修改”放弃本轮修改。浏览和管理库不会替换当前工作区，只有载入公式时才替换。
 
 矩阵按钮可选择 1–10 行、1–10 列和括号后插入。光标放在已有矩阵中，可在当前行列前后添加，或确认删除当前行列；支持撤销、重做及恢复上次完整内容。[操作与迁移说明](docs/QUICKSTART.md)
 

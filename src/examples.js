@@ -8,183 +8,255 @@
     "items": [
       {
         "id": "coherent-01",
-        "title": "复基带信号",
-        "latex": "s_k=I_k+\\mathrm{j}Q_k",
-        "note": "I_k、Q_k 为同相与正交分量，均为实数；j²=−1，s_k 为复数符号或已注明采样时刻的复包络值。"
+        "title": "复基带 I/Q",
+        "latex": "s[k]=I[k]+\\mathrm{j}Q[k]",
+        "note": "I 与 Q 是同相、正交实分量。k 是符号索引。"
       },
       {
-        "id": "coherent-02",
-        "title": "载波频偏与相位噪声",
-        "latex": "r_k=s_ke^{\\mathrm{j}(2\\pi\\Delta f kT_s+\\phi_k)}+n_k",
-        "note": "简化单偏振、每符号一个样本的接收模型：Δf 为 Hz，T_s 为符号间隔，φ_k 为 rad；暂不含信道记忆。"
+        "id": "coherent-magnitude",
+        "title": "复数模平方",
+        "latex": "|z|^2=(\\operatorname{Re}z)^2+(\\operatorname{Im}z)^2",
+        "note": "用于逐点计算幅度平方。光包络以 √W 标定时，模平方的单位为 W。"
       },
       {
-        "id": "coherent-03",
-        "title": "线性信噪比与分贝",
-        "latex": "\\mathrm{SNR}=\\frac{\\mathbb{E}[|s_k|^2]}{\\mathbb{E}[|n_k|^2]},\\quad \\mathrm{SNR}_{\\mathrm{dB}}=10\\log_{10}\\mathrm{SNR}",
-        "note": "分子、分母是同一采样位置、同一带宽中的平均信号与噪声功率；此式的线性 SNR 不能直接与 dB 数值相加。"
+        "id": "coherent-rotation",
+        "title": "复数相位旋转",
+        "latex": "z'=z e^{\\mathrm{j}\\phi}",
+        "note": "正相位逆时针旋转，φ 单位 rad。单位相量保持幅度。"
       },
       {
-        "id": "coherent-04",
-        "title": "均方误差",
-        "latex": "\\mathrm{MSE}=\\frac{1}{N}\\sum_{k=1}^{N}|y_k-d_k|^2",
-        "note": "y_k 为均衡输出，d_k 为时间与载波已对齐的参考符号；使用复数误差的模平方。"
+        "id": "coherent-qpsk-map",
+        "title": "Gray QPSK 映射",
+        "latex": "a[k]=\\frac{(1-2b_{I,k})+\\mathrm{j}(1-2b_{Q,k})}{\\sqrt{2}}",
+        "note": "比特 0 映到正坐标，1 映到负坐标。每个无量纲符号的能量为 1。"
       },
       {
-        "id": "coherent-05",
-        "title": "均方根 EVM",
-        "latex": "\\mathrm{EVM}_{\\mathrm{rms}}=\\sqrt{\\frac{\\sum_{k=1}^{N}|y_k-d_k|^2}{\\sum_{k=1}^{N}|d_k|^2}}",
-        "note": "输出与参考符号已完成时间、幅度和载波对齐，参考能量非零；此为比值，乘 100% 为百分比。EVM 不普遍等于 SNR 的平方根倒数。"
+        "id": "coherent-qpsk-decision",
+        "title": "QPSK 零门限判决",
+        "latex": "\\begin{bmatrix}\\hat b_{I,k}\\\\\\hat b_{Q,k}\\end{bmatrix}=\\begin{bmatrix}\\mathbf{1}_{\\{\\operatorname{Re}r[k]<0\\}}\\\\\\mathbf{1}_{\\{\\operatorname{Im}r[k]<0\\}}\\end{bmatrix}",
+        "note": "r 为已同步的复判决样本。分别判断实部和虚部，恰为零时判 0。"
       },
       {
-        "id": "coherent-06",
-        "title": "复数 FIR 均衡",
-        "latex": "y_k=\\sum_{\\ell=0}^{L-1}h_\\ell r_{k-\\ell}",
-        "note": "r_k 为输入，h_ℓ 为 L 个复 FIR 系数；按卷积形式定义系数，和 y=wᴴx 的权重定义相差一次共轭。"
+        "id": "coherent-rates",
+        "title": "每符号采样点数",
+        "latex": "\\mathrm{sps}=\\frac{F_s}{R_s}",
+        "note": "F_s 为每偏振采样率（sample/s），R_s 为符号率（Bd）。"
       },
       {
-        "id": "coherent-07",
-        "title": "双偏振蝶形均衡",
-        "latex": "\\begin{bmatrix}y_{x,k}\\\\y_{y,k}\\end{bmatrix}=\\sum_{\\ell=0}^{L-1}\\begin{bmatrix}h_{xx,\\ell}&h_{xy,\\ell}\\\\h_{yx,\\ell}&h_{yy,\\ell}\\end{bmatrix}\\begin{bmatrix}r_{x,k-\\ell}\\\\r_{y,k-\\ell}\\end{bmatrix}",
-        "note": "x、y 为两个偏振支路；四组复 FIR 同时处理支路内记忆与支路间串扰，不能仅靠两路独立标量均衡器替代。"
+        "id": "coherent-gross-rate",
+        "title": "DP-QPSK 毛比特率",
+        "latex": "R_{\\mathrm{gross}}=4R_s",
+        "note": "双偏振各发每符号 2 bit，R_s 以 Bd 计，结果以 bit/s 计。"
       },
       {
-        "id": "coherent-08",
-        "title": "复数 LMS 更新",
-        "latex": "y_k=\\mathbf{w}_k^{H}\\mathbf{x}_k,\\quad e_k=d_k-y_k,\\quad\\mathbf{w}_{k+1}=\\mathbf{w}_k+\\mu\\mathbf{x}_ke_k^{*}",
-        "note": "H 为共轭转置，* 为复共轭，μ>0 为实步长；d_k 来自训练或判决，收敛要求步长与输入相关性适配。"
+        "id": "coherent-noise-moments",
+        "title": "总复噪声方差",
+        "latex": "\\sigma_c^2=\\mathbb{E}[|W-\\mu_W|^2]",
+        "note": "μ_W 为复噪声 W 的总体均值。所得方差为 I/Q 两个实支路方差之和。"
       },
       {
-        "id": "coherent-09",
-        "title": "恒模代价",
-        "latex": "J_{\\mathrm{CMA}}=\\mathbb{E}\\!\\left[(|y_k|^2-R)^2\\right],\\quad R=\\frac{\\mathbb{E}[|s|^4]}{\\mathbb{E}[|s|^2]}",
-        "note": "s 为目标符号且平均能量非零，y_k 为均衡输出；CMA 可盲均衡，但此代价不直接解决载波相位歧义。"
+        "id": "coherent-pseudo-covariance",
+        "title": "复噪声伪协方差",
+        "latex": "P_W=\\mathbb{E}[(W-\\mu_W)^2]",
+        "note": "μ_W 是总体均值。中心化后直接平方，P_W 为零称为 proper。"
       },
       {
-        "id": "coherent-10",
-        "title": "激光相位随机游走",
-        "latex": "\\phi_k=\\phi_{k-1}+\\nu_k,\\quad \\nu_k\\sim\\mathcal{N}(0,2\\pi\\Delta\\nu T_s)",
-        "note": "独立高斯相位增量的 Wiener 模型；Δν 为独立发射激光与本振的 Lorentzian 线宽之和（Hz），T_s 为采样间隔（s）。"
+        "id": "coherent-complex-awgn",
+        "title": "复 AWGN 生成",
+        "latex": "W=\\sqrt{\\frac{\\sigma_c^2}{2}}\\,(G_I+\\mathrm{j}G_Q)",
+        "note": "G_I、G_Q 为独立标准正态变量，σ_c² 是目标总复方差。每个样本独立抽一对。"
       },
       {
-        "id": "coherent-11",
-        "title": "光纤功率衰减与损耗单位",
-        "latex": "P(L)=P(0)e^{-\\alpha L}=P(0)10^{-\\alpha_{\\mathrm{dB}}L/10},\\quad \\alpha=\\frac{\\ln10}{10}\\alpha_{\\mathrm{dB}}",
-        "note": "α 是功率衰减系数，α_dB 为单位长度 dB 损耗，L 使用对应长度单位；光场幅度衰减因子为 e^(−αL/2)。"
+        "id": "coherent-sample-variance",
+        "title": "复噪声样本方差",
+        "latex": "s_W^2=\\frac{1}{N-1}\\sum_{k=1}^{N}|W_k-\\bar W|^2",
+        "note": "N>1，独立同分布样本。以这批样本的均值 W̄ 为中心，无偏估计总复方差。"
       },
       {
-        "id": "coherent-12",
-        "title": "非线性有效长度",
-        "latex": "L_{\\mathrm{eff}}=\\frac{1-e^{-\\alpha L}}{\\alpha}",
-        "note": "光纤功率按 e^(−αz) 衰减，α>0、L≥0；α→0 的极限为 L，不能把 dB/km 数值直接当作 α。"
+        "id": "coherent-qpsk-awgn",
+        "title": "QPSK 判决点加噪模型",
+        "latex": "r[k]=a[k]+w[k]",
+        "note": "每符号一个复样本。a 为已同步的无噪符号，w 为独立加性噪声。"
       },
       {
-        "id": "coherent-13",
-        "title": "色散参数与二阶传播常数",
-        "latex": "D=-\\frac{2\\pi c}{\\lambda^2}\\beta_2,\\quad \\beta_2=\\frac{\\mathrm{d}^2\\beta}{\\mathrm{d}\\omega^2}",
-        "note": "c 为真空光速，λ 为真空波长；若全用 SI，D 单位 s/m²、β₂ 单位 s²/m。1 ps/(nm·km)=10⁻⁶ s/m²。"
+        "id": "coherent-qpsk-ebn0",
+        "title": "QPSK 判决噪声方差",
+        "latex": "\\sigma_c^2=\\frac{1}{2\\gamma_b}",
+        "note": "单位能量、无编码的 QPSK。γ_b 是线性 Eb/N₀，σ_c² 指归一化判决点的总复方差。"
       },
       {
-        "id": "coherent-14",
-        "title": "色散传递函数及理想逆滤波",
-        "latex": "H_{\\mathrm{CD}}(\\Omega)=e^{\\mathrm{j}\\beta_2L\\Omega^2/2},\\quad H_{\\mathrm{eq}}(\\Omega)=H_{\\mathrm{CD}}^{*}(\\Omega)",
-        "note": "采用 ∂_zA=−jβ₂∂²_tA/2 和正变换 ∫A(t)e^(−jΩt)dt；忽略损耗、非线性及高阶色散，Ω 为相对载波的 rad/s。"
+        "id": "coherent-qpsk-ber",
+        "title": "Gray QPSK 理论 BER",
+        "latex": "P_b=Q\\!\\left(\\sqrt{2\\gamma_b}\\right)",
+        "note": "理想同步、无编码 Gray QPSK 与 AWGN。γ_b 取线性 Eb/N₀，Q 是标准正态右尾概率。"
       },
       {
-        "id": "coherent-15",
-        "title": "窄带群时延展宽",
-        "latex": "\\Delta\\tau\\approx |D|L\\Delta\\lambda",
-        "note": "D 在光谱宽度 Δλ 内近似常数，Δλ≥0；Δτ 表示带宽两端的群时延差量级，D、L、Δλ 必须采用相容单位。"
+        "id": "coherent-error-counts",
+        "title": "实测比特误码率 BER",
+        "latex": "\\widehat{\\mathrm{BER}}=\\frac{N_{\\mathrm{bit,err}}}{N_{\\mathrm{bit}}}",
+        "note": "用已对齐的有效载荷逐位统计。分母是实际参与评分的比特数。"
       },
       {
-        "id": "coherent-16",
-        "title": "Kerr 非线性系数",
-        "latex": "\\gamma=\\frac{2\\pi n_2}{\\lambda A_{\\mathrm{eff}}}",
-        "note": "n₂ 为非线性折射率（m²/W），λ 为真空波长（m），A_eff 为有效模场面积（m²）；γ 单位 W⁻¹m⁻¹。"
+        "id": "coherent-ser",
+        "title": "实测符号误码率 SER",
+        "latex": "\\widehat{\\mathrm{SER}}=\\frac{N_{\\mathrm{sym,err}}}{N_{\\mathrm{sym}}}",
+        "note": "每个符号判错只计一次，分母是实际参与评分的符号数。"
       },
       {
-        "id": "coherent-17",
-        "title": "标量非线性薛定谔方程",
-        "latex": "\\frac{\\partial A}{\\partial z}=-\\frac{\\alpha}{2}A-\\frac{\\mathrm{j}\\beta_2}{2}\\frac{\\partial^2 A}{\\partial t^2}+\\mathrm{j}\\gamma|A|^2A",
-        "note": "t 为随群速度移动的迟滞时间，|A|² 为光功率；单偏振、慢变包络，忽略高阶色散、Raman、自陡峭及放大噪声。"
+        "id": "coherent-convolution",
+        "title": "离散 FIR 卷积",
+        "latex": "y[n]=\\sum_{\\ell=0}^{L_h-1}h[\\ell]x[n-\\ell]",
+        "note": "h 有 L_h 个抽头，x 为输入。有限 full 卷积在输入两端按零延拓。"
       },
       {
-        "id": "coherent-18",
-        "title": "自相位调制的非线性相移",
-        "latex": "\\phi_{\\mathrm{NL}}=\\gamma P_0L_{\\mathrm{eff}}",
-        "note": "连续波或可忽略色散的局部功率模型，P₀ 为入纤功率；含功率损耗的有效长度已计入，φ_NL 单位 rad。"
+        "id": "coherent-dft",
+        "title": "离散傅里叶变换 DFT",
+        "latex": "X[m]=\\sum_{n=0}^{N-1}x[n]e^{-\\mathrm{j}2\\pi mn/N}",
+        "note": "前向变换用负号，N 为变换长度。双偏振数组沿时间轴变换。"
       },
       {
-        "id": "coherent-19",
-        "title": "双偏振 Manakov 方程",
-        "latex": "\\frac{\\partial\\mathbf{A}}{\\partial z}=-\\frac{\\alpha}{2}\\mathbf{A}-\\frac{\\mathrm{j}\\beta_2}{2}\\frac{\\partial^2\\mathbf{A}}{\\partial t^2}+\\mathrm{j}\\frac{8}{9}\\gamma(\\mathbf{A}^{H}\\mathbf{A})\\mathbf{A}",
-        "note": "A=[A_x,A_y]ᵀ，AᴴA 是双偏振总功率；快速随机双折射平均模型，忽略显式 PMD、高阶色散及 Raman，8/9 不用于一般固定双折射介质。"
+        "id": "coherent-dft-axis",
+        "title": "FFT 有符号频率轴",
+        "latex": "f_m=\\frac{F_s}{N}\\begin{cases}m&m<N/2\\\\m-N&m\\ge N/2\\end{cases}",
+        "note": "N 为偶数，m 从 0 开始，原始 FFT 顺序。f_m 以 Hz 计。"
       },
       {
-        "id": "coherent-20",
-        "title": "偏振基变换的 Jones 旋转",
-        "latex": "\\begin{bmatrix}E_x'\\\\E_y'\\end{bmatrix}=\\begin{bmatrix}\\cos\\theta&\\sin\\theta\\\\-\\sin\\theta&\\cos\\theta\\end{bmatrix}\\begin{bmatrix}E_x\\\\E_y\\end{bmatrix}",
-        "note": "坐标轴逆时针旋转 θ 的被动基变换，场分量相应反向旋转；该实正交矩阵只是 Jones 变换的一类。"
+        "id": "coherent-pulse-train",
+        "title": "发射脉冲叠加",
+        "latex": "s(t)=\\sum_k a[k]p_{\\mathrm{tx}}(t-kT)",
+        "note": "a[k] 是复符号，p_tx 为成形脉冲，T 为符号周期（s）。"
       },
       {
-        "id": "coherent-21",
-        "title": "一阶 PMD 的 Jones 模型",
-        "latex": "\\mathbf{J}(\\Omega)=\\mathbf{U}\\begin{bmatrix}e^{-\\mathrm{j}\\Omega\\Delta\\tau/2}&0\\\\0&e^{\\mathrm{j}\\Omega\\Delta\\tau/2}\\end{bmatrix}\\mathbf{V}^{H}",
-        "note": "U、V 为频率近似不变的酉矩阵，Δτ≥0 为两主偏振态差分群时延；已去除公共延迟，采用负指数傅里叶变换，忽略偏振相关损耗。"
+        "id": "coherent-matched-filter",
+        "title": "连续时间匹配滤波器",
+        "latex": "h(t)=\\frac{p_{\\mathrm{tx}}^*(-t)}{T}",
+        "note": "发射脉冲的积分能量为 T。接收滤波用时间反转和复共轭。"
       },
       {
-        "id": "coherent-22",
-        "title": "色散长度",
-        "latex": "L_D=\\frac{T_0^2}{|\\beta_2|}",
-        "note": "β₂≠0；T₀ 为所用脉冲模型的特征宽度，例如幅度 exp[−t²/(2T₀²)] 中的 T₀，不能无说明替换成强度 FWHM。"
+        "id": "coherent-nyquist",
+        "title": "Nyquist 零码间干扰条件",
+        "latex": "q(kT)=\\delta_{k0}",
+        "note": "q 为收发合成脉冲。正确定时时，当前符号增益为 1，其余符号的抽样贡献为 0。"
       },
       {
-        "id": "coherent-23",
-        "title": "Jones 场的 Stokes 参数",
-        "latex": "S_0=|E_x|^2+|E_y|^2,\\quad S_1=|E_x|^2-|E_y|^2,\\quad S_2=2\\operatorname{Re}(E_xE_y^*),\\quad S_3=2\\operatorname{Im}(E_xE_y^*)",
-        "note": "此处明确以 +2 Im(E_xE_y*) 定义 S₃；其他手性或时间因子约定可能反号。部分偏振光应对这些二次量取适当统计平均。"
+        "id": "coherent-filtered-noise",
+        "title": "FIR 后的复噪声方差",
+        "latex": "\\sigma_{\\mathrm{out}}^2=\\sigma_{\\mathrm{in}}^2\\sum_n |h[n]|^2",
+        "note": "输入为离散白噪声，两项方差均按单个复样本计。单位能量 FIR 保持方差。"
       },
       {
-        "id": "coherent-24",
-        "title": "光电探测器响应度",
-        "latex": "\\mathcal{R}=\\frac{\\eta q}{h\\nu},\\quad I_{\\mathrm{ph}}=\\mathcal{R}P",
-        "note": "η 为量子效率，q 为元电荷，h 为普朗克常数，ν 为光频率；理想线性探测，响应度 R 单位 A/W，不含暗电流与倍增。"
+        "id": "coherent-sample-index",
+        "title": "匹配滤波后的判决索引",
+        "latex": "n_k=L_g-1+mk",
+        "note": "零起点，m 为每符号采样点数。收发各用长 L_g 的对称 FIR，且没有额外信道延时。"
       },
       {
         "id": "coherent-25",
-        "title": "理想平衡相干拍频",
-        "latex": "i_{\\mathrm{diff}}=2\\mathcal{R}\\operatorname{Re}(E_sE_{\\mathrm{LO}}^{*})",
-        "note": "采用 E_±=(E_s±E_LO)/√2 的无损 50:50 合束约定，两个同响应度探测器做电流相减；场模平方单位为 W。90°混频器还需计入分光比例。"
+        "title": "平衡相干探测复电流",
+        "latex": "i_I+\\mathrm{j}i_Q=R_{\\mathrm{pd}}SL^*",
+        "note": "理想 90° 混频与平衡探测。S、L 以 √W 计，R_pd 以 A/W 计。"
       },
       {
-        "id": "coherent-26",
-        "title": "EDFA 双偏振 ASE 功率",
-        "latex": "P_{\\mathrm{ASE}}=2n_{\\mathrm{sp}}h\\nu(G-1)B_{\\mathrm{ref}}",
-        "note": "G>1 为线性功率增益，n_sp 为自发辐射因子，B_ref 为 Hz；公式统计两个偏振在参考光带宽内的 ASE，单偏振时去掉系数 2。"
+        "id": "coherent-13",
+        "title": "色散 D 到 β₂",
+        "latex": "\\beta_2=-\\frac{\\lambda^2}{2\\pi c}D_\\lambda",
+        "note": "λ 用 m，c 用 m/s。D_λ 从 ps/(nm·km) 乘 10⁻⁶ 转为 s/m²。"
+      },
+      {
+        "id": "coherent-14",
+        "title": "色散传递函数",
+        "latex": "H_{\\mathrm{CD}}(f)=e^{\\mathrm{j}\\beta_2 L(2\\pi f)^2/2}",
+        "note": "负时间光载波，FFT 正变换用负号。β₂ 用 s²/m，L 用 m，f 用 Hz。"
+      },
+      {
+        "id": "coherent-cdc",
+        "title": "色散补偿传递函数",
+        "latex": "H_{\\mathrm{CDC}}(f)=H_{\\mathrm{CD}}^*(f)",
+        "note": "纯色散的传递函数模为 1，因此用共轭反转相位。"
       },
       {
         "id": "coherent-27",
-        "title": "OSNR 与符号 SNR",
-        "latex": "\\mathrm{OSNR}=\\frac{P_s}{P_{\\mathrm{ASE}}(B_{\\mathrm{ref}})},\\quad \\mathrm{SNR}=\\mathrm{OSNR}\\frac{B_{\\mathrm{ref}}}{R_s}",
-        "note": "第二式限双偏振均衡功率、白 ASE、理想 Nyquist 匹配接收，SNR 按每偏振符号定义；OSNR 分子与噪声均计两偏振，所有比值为线性值，R_s 单位 baud。"
+        "title": "双偏振 OSNR",
+        "latex": "\\mathrm{OSNR}=\\frac{P_{\\mathrm{tot}}}{2S_{\\mathrm{ASE}}B_{\\mathrm{ref}}}",
+        "note": "白 ASE 时，S_ASE 为每偏振双边复 PSD（W/Hz）。分子取总信号功率（W），B_ref 用 Hz。"
       },
       {
-        "id": "coherent-28",
-        "title": "盲相位搜索代价",
-        "latex": "\\hat{\\theta}_k=\\operatorname*{arg\\,min}_{\\theta\\in\\Theta}\\sum_{m=-K}^{K}\\min_{a\\in\\mathcal{S}}|r_{k+m}e^{-\\mathrm{j}\\theta}-a|^2",
-        "note": "Θ 为候选相位网格，S 为已归一化星座；窗口内相位近似恒定，结果仍需处理星座旋转歧义和相位展开。"
+        "id": "coherent-20",
+        "title": "Jones 双偏振混合",
+        "latex": "\\mathbf r=\\mathbf J\\mathbf a",
+        "note": "a、r 各是同一时刻的两偏振列向量，J 是 2×2 复矩阵。"
       },
       {
-        "id": "coherent-29",
-        "title": "QPSK 四次方法相位估计",
-        "latex": "\\hat{\\phi}_k=\\frac{1}{4}\\arg\\!\\left(-\\sum_{m=-K}^{K}r_{k+m}^{4}\\right)",
-        "note": "适用于 π/4+mπ/2 星座且已补主要频偏、ISI；窗口内相位近似恒定，前置负号来自 s⁴=−E_s²，估计仅确定到 π/2 模糊。"
+        "id": "coherent-07",
+        "title": "双偏振蝶形 FIR",
+        "latex": "y_p[k]=\\sum_{q\\in\\{x,y\\}}\\sum_{\\ell=0}^{L_h-1}h_{pq}[\\ell]x_q[n_k-\\ell]",
+        "note": "两路输入各有 L_h 个抽头，n_k 为输出第 k 个符号时的输入采样索引。"
+      },
+      {
+        "id": "coherent-lms-error",
+        "title": "LMS 训练误差",
+        "latex": "e_p[k]=d_p[k]-y_p[k]",
+        "note": "对齐后的训练符号 d_p 减去均衡器输出 y_p。"
+      },
+      {
+        "id": "coherent-08",
+        "title": "复数 LMS 权重更新",
+        "latex": "\\mathbf w[k+1]=\\mathbf w[k]+\\mu\\mathbf u[k]e^*[k]",
+        "note": "用 y=wᴴu、e=d−y 的共轭约定。μ 为正实步长。"
+      },
+      {
+        "id": "coherent-09",
+        "title": "CMA 权重更新",
+        "latex": "\\mathbf w[k+1]=\\mathbf w[k]+\\mu\\mathbf u[k]y^*[k]\\big(R-|y[k]|^2\\big)",
+        "note": "采用 y=wᴴu 的约定。单位能量 QPSK 的恒模目标 R=1。"
+      },
+      {
+        "id": "coherent-sample-clock",
+        "title": "含时偏和抖动的采样时刻",
+        "latex": "t_n=\\frac{nT_s}{1+\\epsilon}+\\tau_0+\\xi_n",
+        "note": "T_s 为名义采样周期，τ₀ 为固定时偏，ξ_n 为抖动，均用 s。ε 为相对采样频偏。"
+      },
+      {
+        "id": "coherent-lagrange",
+        "title": "四点 Lagrange 插值",
+        "latex": "z(v)=\\sum_{m\\in S} x[i+m]L_m(\\mu)",
+        "note": "S={−1,0,1,2}。对原序列位置 v 向下取整得到 i，余下的小数部分为 μ。L_m 为对应三次 Lagrange 基函数。"
+      },
+      {
+        "id": "coherent-gardner",
+        "title": "Gardner 定时误差",
+        "latex": "e_k=\\operatorname{Re}\\{z_{k-1/2}^*(z_k-z_{k-1})\\}",
+        "note": "中点的共轭乘相邻两个符号时刻之差。控制增益与误差信号的符号需一致。"
       },
       {
         "id": "coherent-30",
-        "title": "QPSK 四次方法频偏估计",
-        "latex": "\\widehat{\\Delta f}=\\frac{1}{8\\pi T_s}\\arg\\!\\left(\\sum_{k=1}^{N-1}r_k^4(r_{k-1}^{*})^4\\right)",
-        "note": "每符号一个样本、无显著 ISI，频偏在块内恒定；理想无噪声无相位扰动时无模糊范围为 |Δf|<1/(8T_s)，噪声和相位变化会影响估计。"
+        "title": "QPSK 四次方频偏估计",
+        "latex": "\\widehat{\\Delta f}=\\frac{1}{4}f_{\\mathrm{peak}}",
+        "note": "f_peak 是 1 sps QPSK 复样本四次方谱的有符号峰频（Hz）。无混叠范围为 |Δf|<F_s/8。"
+      },
+      {
+        "id": "coherent-frequency-correction",
+        "title": "数字频偏补偿",
+        "latex": "y[n]=r[n]e^{-\\mathrm{j}2\\pi\\widehat{\\Delta f}\\,n/F_s}",
+        "note": "频偏估计与实际处理采样率 F_s 均用 Hz。分块时保持相位连续。"
+      },
+      {
+        "id": "coherent-linewidth",
+        "title": "激光相位噪声增量方差",
+        "latex": "\\operatorname{Var}(\\Delta\\phi)=2\\pi\\Delta\\nu_{\\mathrm{tot}}\\Delta t",
+        "note": "判决平面的 Wiener 模型。独立 Tx、LO 激光的线宽相加（Hz），Δt 用 s，方差为 rad²。"
+      },
+      {
+        "id": "coherent-29",
+        "title": "QPSK 四次方相位估计",
+        "latex": "\\hat\\theta_k=\\frac14\\arg\\!\\left(-\\sum_{m=-M}^{M}r[k+m]^4\\right)",
+        "note": "已粗去频偏，星座为对角 QPSK。估计模 π/2，居中窗口要等 M 个未来符号。"
+      },
+      {
+        "id": "coherent-05",
+        "title": "有效载荷 RMS EVM",
+        "latex": "\\mathrm{EVM}_{\\mathrm{rms}}=\\sqrt{\\frac{\\sum_{k\\in V}|y[k]-a[k]|^2}{\\sum_{k\\in V}|a[k]|^2}}",
+        "note": "V 为已对齐并可评分的位置，a 是参考符号，y 是判决前输出。结果乘 100% 得百分比。"
       }
     ]
   },
