@@ -4,6 +4,8 @@ FormulaDesk 1.8.0 使用 MathLive 0.111.1。正式构建的结果和 HTML、EXE 
 
 ## v1.8.0 / FD-007
 
+发布提交 `50361d9` 的主分支和标签 CI 各 6/6 通过。Windows ZIP 12 个成员，独立网页 ZIP 5 个成员，源码 ZIP 90 个成员。三个 ZIP 的成员、CRC、清单和摘要均通过核对，源码包解压后离线重建得到同一 HTML。六个公开附件均完成下载并逐字节核对，19 个既有 ZIP 的摘要保持一致。已从对应 Windows ZIP 安装并核对全部 12 个成员，桌面快捷方式实际启动了 1.8.0.0。[v1.8.0 Release](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.8.0) · [主分支 CI](https://github.com/hezhiheng1999/FormulaDesk/actions/runs/48540600079) · [标签 CI](https://github.com/hezhiheng1999/FormulaDesk/actions/runs/48540600561)
+
 Windows 11 及 WebView2 158.0.4370.61 的实际浮窗通过标题栏关闭、系统关闭命令与直接关窗消息。完整退出再启动时，多行公式、未完成源码、最后一次源码编辑与可视模板编辑均按原文恢复，清空后恢复空白。取消关闭、全局热键隐藏和最小化保留上次记录。实测载入损坏记录的提示、保留与替换选择，以及文件锁导致保存失败后留在编辑器再重试。公式库保存和草稿保护、补充说明保护、两种复制方式的实际粘贴文本、工作单按钮与 Ctrl+S/Ctrl+O 的移除均已核对。
 
 独立 Edge 158.0.4370.61 的本地文件回归覆盖源码编辑、预览、清空、单步恢复、离开保护处理和完整重启后为空。Node 50/50、Python 28/28、离线构建与成品检查通过。原生与网页共用的 HTML SHA-256 为 `527dcf02d2187b92f442bdc6c91d606d3b98ff209c85ddd4b82f1ddb026c592b`。系统输入法仍在组字时直接关窗、Windows 10 和系统关机未实测。
