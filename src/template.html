@@ -71,6 +71,20 @@
       <div id="formula-library"></div>
     </section>
 
+    <details id="text-render-panel" class="disclosure-card"><summary>文本渲染</summary>
+      <div class="text-render-content">
+        <div class="text-render-grid">
+          <div><label for="text-render-source">源码</label>
+            <textarea id="text-render-source" placeholder="粘贴或输入 Markdown 和 LaTeX" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          </div>
+          <div><p id="text-render-heading">预览</p>
+            <div id="text-render-preview" role="region" aria-labelledby="text-render-heading" tabindex="0"></div>
+          </div>
+        </div>
+        <p id="text-render-status" role="status"></p>
+      </div>
+    </details>
+
     <details id="output-panel" class="disclosure-card"><summary>LaTeX源码和补充说明</summary><div class="output-content">
       <details id="source-panel" class="source-panel" open><summary>LaTeX 源码 <span id="source-count">0 / 10000</span></summary>
         <label class="sr-only" for="latex-source">LaTeX 源码</label>

@@ -171,7 +171,7 @@ def render():
         "<!-- MATHLIVE_SCRIPT -->": script(assets["mathlive.min.js"].decode("utf-8")),
         "<!-- CORE_SCRIPT -->": script(text_file(ROOT / "src" / "core.js")),
         "<!-- APP_SCRIPT -->": script("\n".join(text_file(ROOT / "src" / name) for name in
-            ("examples.js", "library.js", "library-ui.js", "matrix.js", "desktop.js", "app.js"))),
+            ("examples.js", "library.js", "library-ui.js", "matrix.js", "desktop.js", "app.js", "text-preview.js"))),
     }
     result = text_file(ROOT / "src" / "template.html")
     for marker, contents in replacements.items():

@@ -9,6 +9,7 @@ FormulaDesk 是可离线使用的可视化 LaTeX 公式输入台。用户希望�
 ## 发布基线与证据
 
 - 仓库：[hezhiheng1999/FormulaDesk](https://github.com/hezhiheng1999/FormulaDesk)，默认分支 main。
+- [v1.9.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.9.0) 对应 FD-008。文本渲染面板提供独立的 Markdown 与 LaTeX 混排预览。
 - [v1.8.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.8.0) 对应 FD-007。Windows 浮窗在正常关窗时保存公式原文，下次启动自动恢复。验证与发布记录见[任务管理](tasks.md)。
 - [v1.7.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.7.0) 对应 FD-006 的多行公式编辑、空位排版修复及 42 条相干光通信预设。
 - [v1.6.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.6.0) 完成 FD-005 的可编辑公式库与矩阵输入。
@@ -29,6 +30,7 @@ FormulaDesk 是可离线使用的可视化 LaTeX 公式输入台。用户希望�
 |---|---|
 | src/core.js | 输入规范化、资源边界、复制文本；可独立测试 |
 | src/app.js | MathLive、源码同步、恢复、剪贴板和焦点 |
+| src/text-preview.js | 文本渲染的 Markdown 与 LaTeX 识别、源码保留和静态排版 |
 | src/desktop.js / src/windows/ | 桌面面板、DPI 和窗口状态、WebView2 宿主、单实例与热键、关窗保存公式 |
 | src/examples.js | 按使用领域组织的常用公式示例 |
 | src/template.html / src/app.css | 页面结构、布局和无障碍标签 |

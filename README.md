@@ -19,9 +19,9 @@
 
 ## 获取与打开
 
-**Windows 浮窗：** 从[发布页](https://github.com/hezhiheng1999/FormulaDesk/releases/latest)下载 `formuladesk-1.8.0-win-x64.zip`，完整解压到可写文件夹，双击 `FormulaDesk.exe`。需要 Windows 10/11 x64、.NET Framework 4.8 系列及系统 WebView2 Runtime；本机实测 Windows 11。浮窗默认置顶，点击图钉可关闭；复制后点击目标应用输入框粘贴。Release 单独附带的 EXE 是主程序，需要 ZIP 中的同目录资源和组件，不能单独运行。
+**Windows 浮窗：** 从[发布页](https://github.com/hezhiheng1999/FormulaDesk/releases/latest)下载 `formuladesk-1.9.0-win-x64.zip`，完整解压到可写文件夹，双击 `FormulaDesk.exe`。需要 Windows 10/11 x64、.NET Framework 4.8 系列及系统 WebView2 Runtime；本机实测 Windows 11。浮窗默认置顶，点击图钉可关闭；复制后点击目标应用输入框粘贴。Release 单独附带的 EXE 是主程序，需要 ZIP 中的同目录资源和组件，不能单独运行。
 
-**独立网页：** 下载 `formuladesk-1.8.0-portable.zip`，完整解压，双击 `index.html`。Windows 也可双击 `open-formuladesk.cmd`。不要直接运行压缩包内的文件。
+**独立网页：** 下载 `formuladesk-1.9.0-portable.zip`，完整解压，双击 `index.html`。Windows 也可双击 `open-formuladesk.cmd`。不要直接运行压缩包内的文件。
 
 如果拿到的是已制作好的 source ZIP，其中也带有成品 HTML，可以直接打开。通过 Git 克隆源码则先按下面步骤构建；仓库不保存自动生成的 HTML。
 
@@ -58,6 +58,10 @@ python build.py
 - 按 `Ctrl+Alt+F` 唤出浮窗。在浮窗内再按一次会隐藏，公式、说明、面板和图钉状态随窗口保留。关闭按钮退出程序。
 - 同一用户、同一登录会话中，再次启动同目录的 EXE 会显示已有窗口。其他便携目录可独立运行，热键已被占用时会提示原因。
 - Windows 浮窗正常关闭时保存公式区的原始 LaTeX，下次启动自动恢复。清空后关闭则恢复为空。补充说明请在关闭前复制。[快速使用](docs/QUICKSTART.md)
+
+### 文本渲染
+
+展开“文本渲染”，在源码区输入或粘贴 Markdown。`\frac{a}{b}` 这样的 LaTeX 公式可以单独写一行，也可以写在正文中。源码可选中复制，内容在本次打开期间保留，关闭前请复制需要留下的文字。[支持的写法和混排示例](docs/QUICKSTART.md#文本渲染)
 
 ## 鲁棒性与数据保护
 

@@ -1,13 +1,13 @@
 {
   "recorded_on": "2026-12-10",
   "project": "FormulaDesk",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "mathlive_version": "0.111.1",
-  "scope": "FD-007 saves and restores the original LaTeX on normal Windows window close and removes worksheets.",
+  "scope": "FD-008 adds an independent offline preview for Markdown and bare or delimited LaTeX in the Windows and browser editions.",
   "bundle": {
     "file": "index.html",
-    "sha256": "527dcf02d2187b92f442bdc6c91d606d3b98ff209c85ddd4b82f1ddb026c592b",
-    "bytes": 1437962
+    "sha256": "11f928c419f6d2d2310b03d08474c3fec27ae0b634bbadb7c285c05646dc7d14",
+    "bytes": 1462512
   },
   "environment": {
     "os": "Windows 11 x64 build 26300",
@@ -15,25 +15,26 @@
     "native": "WebView2 158.0.4370.61",
     "webview2_sdk": "1.0.4314.35",
     "node": "v24.18.0",
-    "exe_file_version": "1.8.0.0",
-    "exe_sha256": "96e9ac9adda3f56bcc8fda325642483b7febe7949c0145586b52a9299eaaf217"
+    "exe_file_version": "1.9.0.0",
+    "exe_sha256": "215ca6fdbfcb0f09bf211398295703dae1251f09c7428082a69714b3c602e2a5"
   },
   "automated": {
-    "node_passed": 50,
+    "node_passed": 73,
     "python_passed": 28,
     "skipped_local": 0,
     "embedded_fonts": 20,
     "external_html_assets": 0
   },
   "release_build": {
-    "native": "Ten Windows scenarios passed. Complete restart restored original multiline, incomplete, last-edited and empty content. The title-bar button, system close and WM_CLOSE saved. Cancellation, hiding and minimization preserved the earlier record. The independent library and unsaved notes retained their protection. Both clipboard payloads were pasted and compared. A sharing lock preserved the previous record; retry saved. Startup reported a malformed record and offered explicit replacement.",
-    "browser": "Edge opened the standalone local file. Source editing, preview, clear, restore and the leave handler passed. A complete same-profile browser restart had a blank editor and no close-state file.",
-    "trial_evidence": "The user confirmed close and restart using the Windows trial. The released v1.7.0 baseline failed the same multiline restart expectation."
+    "native": "Nine WebView2 scenarios passed, including mixed Markdown and LaTeX, raw source readback, error isolation, scrolling at a 394px viewport, and close/restart restoring only the main formula.",
+    "browser": "Ten standalone Edge scenarios passed, with stacked and side-by-side layouts, preview isolation, and an empty preview after a complete same-profile restart.",
+    "trial_evidence": "The user accepted the Windows trial after the introductory line was removed. Source clipboard round-trip was verified in the trial. The release build also fixes two review findings about complete bare formulas and unclosed inline arguments, with new regression cases."
   },
   "limits": [
     "Interactive results cover Windows 11 and the identified Edge and WebView2 builds.",
-    "Closing during IME composition, system shutdown, and Windows 10 were not retested."
+    "Bare formula inference is conservative. Three of 372 built-in examples containing compact products require explicit math delimiters for complete text preview.",
+    "IME, other browsers and operating systems, and cross-monitor DPI were outside this interaction run."
   ],
-  "release_url": "https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.8.0",
+  "release_url": "https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.9.0",
   "remote_ci_url": "https://github.com/hezhiheng1999/FormulaDesk/actions"
 }

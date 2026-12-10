@@ -114,6 +114,38 @@ math-field::part(virtual-keyboard-toggle), math-field::part(menu-toggle) { displ
 .disclosure-card[open] > summary::after { transform: rotate(45deg); }
 .disclosure-card > summary:hover { background: #ffffffb3; color: var(--ink); }
 .disclosure-card > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 8px; }
+.text-render-content { padding: 16px 24px 24px; background: var(--paper); border-top: 1px solid var(--border); }
+.text-render-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.text-render-grid label, #text-render-heading { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+#text-render-source, #text-render-preview {
+  display: block; width: 100%; height: 280px; padding: 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  overflow: auto; overflow-wrap: anywhere; scrollbar-width: thin;
+}
+#text-render-source { resize: none; background: var(--surface); color: var(--ink); font: 13px/1.65 "Cascadia Code", Consolas, monospace; }
+#text-render-preview { font-size: 15px; line-height: 1.6; }
+#text-render-preview > * { margin: 0 0 .7em; }
+#text-render-preview > :last-child { margin-bottom: 0; }
+#text-render-preview :is(h1, h2, h3, h4, h5, h6) { margin-top: .35em; line-height: 1.35; }
+#text-render-preview > :first-child { margin-top: 0; }
+#text-render-preview h1 { font-size: 1.45em; }
+#text-render-preview h2 { font-size: 1.25em; }
+#text-render-preview :is(h3, h4, h5, h6) { font-size: 1.05em; }
+#text-render-preview :is(ul, ol) { padding-inline-start: 1.65em; }
+#text-render-preview pre { padding: 8px 10px; background: var(--surface); border-radius: 5px; overflow: auto; }
+#text-render-preview code { font: .88em/1.55 "Cascadia Code", Consolas, monospace; }
+.text-render-math { padding-block: 5px; overflow: auto hidden; font-size: 1.5em; }
+.text-render-list-math { display: inline-block; max-width: 100%; padding-block: 3px; overflow: auto hidden; vertical-align: middle; font-size: 1.1em; }
+:is(.text-render-math, .text-render-list-math) .ML__latex { white-space: nowrap; }
+.text-render-unparsed { white-space: pre-wrap; color: #8b4226; font: .87em/1.5 "Cascadia Code", Consolas, monospace; }
+#text-render-status { margin-top: 8px; color: #8b4226; font-size: 12px; }
+#text-render-status:empty { display: none; }
+@media (max-width: 680px) {
+  .text-render-content { padding: 12px 16px 16px; }
+  .text-render-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  #text-render-source { height: 144px; }
+  #text-render-preview { height: 240px; }
+}
 .output-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; padding: 24px; background: var(--paper); border-top: 1px solid var(--border); }
 .source-panel { min-width: 0; }
 .source-panel summary { font-size: 13px; font-weight: 600; color: #4b5362; cursor: pointer; }
@@ -221,7 +253,12 @@ html.desktop { scrollbar-gutter: auto; }
 .desktop #desktop-tabs button { padding: 6px 10px; }
 .desktop #desktop-tabs button.selected { background: var(--paper); color: var(--blue); border-color: var(--border); }
 .desktop #desktop-panels { padding-top: 8px; }
-.desktop #output-panel > summary, .desktop #how-to > summary { display: none; }
+.desktop #output-panel > summary, .desktop #how-to > summary, .desktop #text-render-panel > summary { display: none; }
+.desktop .text-render-content { padding: 10px; border-top: 0; }
+@media (max-width: 680px) {
+  .desktop #text-render-source { height: 120px; }
+  .desktop #text-render-preview { height: 214px; }
+}
 .desktop .examples-card { padding: 8px 0; }
 .desktop .examples-heading { display: none; }
 .desktop .output-content { padding: 12px; gap: 10px; }

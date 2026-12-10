@@ -490,7 +490,8 @@ namespace FormulaDesk
             if (!Number(message, "base", out baseCss) || !Number(message, "total", out totalCss) ||
                 !Number(message, "scale", out scale) || scale < 0.5 || scale > 5 ||
                 !message.TryGetValue("panel", out panel) ||
-                (panel != null && panel as string != "examples" && panel as string != "source" && panel as string != "help" && panel as string != "matrix"))
+                (panel != null && panel as string != "examples" && panel as string != "textRender" &&
+                    panel as string != "source" && panel as string != "help" && panel as string != "matrix"))
                 return;
             bool isExpanded = panel != null;
             if (WindowState != FormWindowState.Normal) return;
