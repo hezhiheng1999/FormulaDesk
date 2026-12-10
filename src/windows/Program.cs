@@ -62,7 +62,7 @@ namespace FormulaDesk
         readonly PictureBox logo = new PictureBox();
         readonly FlowLayoutPanel actions = new FlowLayoutPanel();
         readonly ToolTip hints = new ToolTip();
-        bool dirty;
+        readonly string formulaStatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, FormulaStateStore.FileName);
         bool ready;
         bool sized;
         bool expanded;
@@ -77,9 +77,11 @@ namespace FormulaDesk
         bool hotKeyRegistered;
         bool shown;
         string hotKeyError;
-        bool worksheetBusy;
         bool libraryBusy;
-        bool libraryDirty;
+        bool editorStarted;
+        bool formulaLoadFailed;
+        bool closing;
+        bool closeApproved;
 
         public DeskWindow()
         {
@@ -316,7 +318,7 @@ namespace FormulaDesk
         {
             if (m.Msg == 0x0312 && m.WParam == (IntPtr)HotKeyId)
             {
-                if (Visible && WindowState != FormWindowState.Minimized && GetForegroundWindow() == Handle &&
+                if (!closing && Visible && WindowState != FormWindowState.Minimized && GetForegroundWindow() == Handle &&
                     IsWindowEnabled(Handle)) Hide();
                 else ShowEditor();
                 return;
@@ -477,21 +479,9 @@ namespace FormulaDesk
             if (message == null || !message.ContainsKey("type")) return;
             string type = message["type"] as string;
             if (type == "library-request") { QueueLibrary(message); return; }
-            if (type == "library-dirty")
+            if (type == "last-formula-load")
             {
-                object value;
-                if (message.TryGetValue("value", out value) && value is bool) libraryDirty = (bool)value;
-                return;
-            }
-            if (type == "worksheet-open" || type == "worksheet-save")
-            {
-                if (message.Count == 1) QueueWorksheet(type == "worksheet-save");
-                return;
-            }
-            if (type == "dirty")
-            {
-                object value;
-                if (message.TryGetValue("value", out value) && value is bool) dirty = (bool)value;
+                if (message.Count == 1 && !editorStarted) BeginInvoke((Action)RestoreLastFormula);
                 return;
             }
             if (type != "layout") return;
@@ -531,97 +521,24 @@ namespace FormulaDesk
             return !Double.IsNaN(value) && !Double.IsInfinity(value) && value >= 0 && value <= 100000;
         }
 
-        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        void RestoreLastFormula()
         {
-            // The page handles WebView keyboard input, including IME composition.
-            if (!web.ContainsFocus && (keyData == (Keys.Control | Keys.O) || keyData == (Keys.Control | Keys.S)))
+            if (editorStarted || web.CoreWebView2 == null || web.CoreWebView2.Source != Page) return;
+            string latexJson = null;
+            string failure = null;
+            try { latexJson = FormulaStateStore.Read(formulaStatePath); }
+            catch (InvalidDataException error) { failure = error.Message; }
+            catch (IOException error) { failure = error.Message; }
+            catch (UnauthorizedAccessException error) { failure = error.Message; }
+            if (failure != null)
             {
-                QueueWorksheet(keyData == (Keys.Control | Keys.S));
-                return true;
+                formulaLoadFailed = true;
+                MessageBox.Show(this, "未能恢复上次关闭时的公式。原记录已保留。\n" + failure,
+                    "FormulaDesk", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (IsDisposed || Disposing || web.CoreWebView2 == null) return;
             }
-            return base.ProcessCmdKey(ref msg, keyData);
-        }
-
-        void QueueWorksheet(bool save)
-        {
-            if (worksheetBusy || libraryBusy || !ready) return;
-            worksheetBusy = true;
-            // File dialogs run their own message loop. Leave the WebView2 callback before opening one.
-            BeginInvoke((Action)(async () => await RunWorksheet(save)));
-        }
-
-        async Task<string> CaptureSnapshot()
-        {
-            if (!ready || web.CoreWebView2.Source != Page) throw new InvalidOperationException("编辑器尚未准备好。");
-            string result = await web.CoreWebView2.ExecuteScriptAsync("window.FormulaDeskWorkspace.getSnapshot()");
-            if (!ready || web.CoreWebView2.Source != Page) throw new InvalidOperationException("编辑器已中断。");
-            return result;
-        }
-
-        async Task RunWorksheet(bool save)
-        {
-            const string filter = "FormulaDesk 工作单 (*.fdesk.json)|*.fdesk.json|JSON 文件 (*.json)|*.json|所有文件 (*.*)|*.*";
-            try
-            {
-                long revision;
-                if (save)
-                {
-                    var document = WorksheetStore.ParseSnapshot(await CaptureSnapshot(), out revision);
-                    using (var dialog = new SaveFileDialog { Title = "保存工作单", Filter = filter,
-                        DefaultExt = "fdesk.json", FileName = "工作单.fdesk.json", OverwritePrompt = false,
-                        RestoreDirectory = true, SupportMultiDottedExtensions = true })
-                    {
-                        bool overwrite = false;
-                        dialog.FileOk += (sender, e) => {
-                            overwrite = File.Exists(dialog.FileName);
-                            if (overwrite) e.Cancel = MessageBox.Show(this,
-                                "覆盖已有工作单“" + Path.GetFileName(dialog.FileName) + "”？", "保存工作单",
-                                MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
-                                != DialogResult.Yes;
-                        };
-                        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                        WorksheetStore.WriteAtomic(dialog.FileName, document, overwrite);
-                    }
-                    PostWorksheetMessage("{\"type\":\"worksheet-saved\",\"revision\":" +
-                        revision.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}");
-                }
-                else
-                {
-                    WorksheetDocument document;
-                    using (var dialog = new OpenFileDialog { Title = "打开工作单", Filter = filter,
-                        CheckFileExists = true, RestoreDirectory = true })
-                    {
-                        if (dialog.ShowDialog(this) != DialogResult.OK) return;
-                        document = WorksheetStore.Read(dialog.FileName);
-                    }
-                    var current = WorksheetStore.ParseSnapshot(await CaptureSnapshot(), out revision);
-                    if ((current.Latex.Length > 0 || current.Note.Length > 0) &&
-                        MessageBox.Show(this, "用工作单替换当前公式和说明？替换后可恢复上次内容。", "打开工作单",
-                            MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2)
-                            != DialogResult.Yes) return;
-                    PostWorksheetMessage("{\"type\":\"worksheet-opened\",\"revision\":" +
-                        revision.ToString(System.Globalization.CultureInfo.InvariantCulture) +
-                        ",\"latex\":" + WorksheetStore.Quote(document.Latex) +
-                        ",\"note\":" + WorksheetStore.Quote(document.Note) + "}");
-                }
-            }
-            catch (InvalidDataException error) { WorksheetError(error); }
-            catch (IOException error) { WorksheetError(error); }
-            catch (UnauthorizedAccessException error) { WorksheetError(error); }
-            catch (InvalidOperationException error) { WorksheetError(error); }
-            catch (COMException error) { WorksheetError(error); }
-            finally { worksheetBusy = false; }
-        }
-
-        void PostWorksheetMessage(string data)
-        {
-            if (!ready || web.CoreWebView2.Source != Page) throw new InvalidOperationException("无法通知本地编辑器。");
-            web.CoreWebView2.PostWebMessageAsJson(data);
-        }
-
-        void WorksheetError(Exception error)
-        {
-            MessageBox.Show(this, error.Message, "工作单操作失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            web.CoreWebView2.PostWebMessageAsJson(json.Serialize(new { type = "last-formula-result", latexJson }));
+            editorStarted = true;
         }
 
         void ScriptDialogOpening(object sender, CoreWebView2ScriptDialogOpeningEventArgs e)
@@ -654,7 +571,7 @@ namespace FormulaDesk
                 !request.TryGetValue("action", out actionValue) || !(actionValue is string)) return;
             int id = (int)idValue;
             string action = (string)actionValue;
-            if (libraryBusy || worksheetBusy) { LibraryResult(id, false, null, "正在处理文件，请稍后再试。", false, false); return; }
+            if (libraryBusy || closing) { LibraryResult(id, false, null, "正在处理其他操作，请稍后再试。", false, false); return; }
             libraryBusy = true;
             BeginInvoke((Action)(() => RunLibrary(id, action, request)));
         }
@@ -719,11 +636,79 @@ namespace FormulaDesk
 
         void ConfirmClose(object sender, FormClosingEventArgs e)
         {
-            if (worksheetBusy || libraryBusy) { e.Cancel = true; return; }
-            if ((dirty || libraryDirty) &&
-                MessageBox.Show(this, libraryDirty ? "公式库还有未保存的修改，确定关闭？" : "当前内容尚未完整复制或保存为工作单，确定关闭？", "FormulaDesk",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-                e.Cancel = true;
+            // WinForms also uses TaskManagerClosing for a plain WM_CLOSE.
+            if (closeApproved || (e.CloseReason != CloseReason.UserClosing &&
+                e.CloseReason != CloseReason.TaskManagerClosing)) return;
+            if (libraryBusy || closing) { e.Cancel = true; return; }
+            if (!editorStarted) return;
+            e.Cancel = true;
+            closing = true;
+            // Stop native input (and leave any IME composition) before asking the
+            // renderer for the last edit and both unsaved-content flags.
+            web.Enabled = false;
+            BeginInvoke((Action)(async () => await SaveAndClose()));
+        }
+
+        async Task SaveAndClose()
+        {
+            try
+            {
+                if (!ready || web.CoreWebView2.Source != Page)
+                    throw new InvalidOperationException("编辑器已中断。");
+                var capture = web.CoreWebView2.ExecuteScriptAsync("window.FormulaDeskClose.capture()");
+                if (await Task.WhenAny(capture, Task.Delay(5000)) != capture)
+                {
+                    // Observe a late WebView failure even if the user has cancelled the close.
+                    var observed = capture.ContinueWith(task => task.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                    throw new InvalidOperationException("等待编辑器响应超时。");
+                }
+                if (!ready) throw new InvalidOperationException("编辑器已中断。");
+                var state = json.Deserialize<Dictionary<string, object>>(await capture);
+                object latex, note, library;
+                if (state == null || !state.TryGetValue("latexJson", out latex) || !(latex is string) ||
+                    !state.TryGetValue("noteDirty", out note) || !(note is bool) ||
+                    !state.TryGetValue("libraryDirty", out library) || !(library is bool))
+                    throw new InvalidDataException("未能取得当前公式和编辑状态。");
+
+                string warning = (bool)note ? "补充说明尚未复制。\n" : "";
+                if ((bool)library) warning += "公式库还有未保存的修改。\n";
+                if (warning.Length > 0 &&
+                    MessageBox.Show(this, warning + "确定关闭？", "FormulaDesk", MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+
+                if (formulaLoadFailed)
+                {
+                    var choice = MessageBox.Show(this, "上次的公式记录读取失败。请选择是否用当前公式替换它。\n"
+                        + "选“是”更新记录并关闭，选“否”保留原记录并关闭，选“取消”继续编辑。",
+                        "FormulaDesk", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
+                    if (choice == DialogResult.Cancel) return;
+                    if (choice == DialogResult.No) { closeApproved = true; return; }
+                }
+                FormulaStateStore.WriteAtomic(formulaStatePath, (string)latex);
+                closeApproved = true;
+            }
+            catch (InvalidDataException error) { ReportSaveFailure(error); }
+            catch (IOException error) { ReportSaveFailure(error); }
+            catch (UnauthorizedAccessException error) { ReportSaveFailure(error); }
+            catch (InvalidOperationException error) { ReportSaveFailure(error); }
+            catch (ArgumentException error) { ReportSaveFailure(error); }
+            catch (COMException error) { ReportSaveFailure(error); }
+            finally
+            {
+                if (closeApproved) Close();
+                else
+                {
+                    closing = false;
+                    web.Enabled = true;
+                }
+            }
+        }
+
+        void ReportSaveFailure(Exception error)
+        {
+            closeApproved = MessageBox.Show(this, "未能保存当前公式。\n" + error.Message +
+                "\n仍要关闭？选择“否”可继续编辑。", "FormulaDesk",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
 
         protected override void Dispose(bool disposing)

@@ -68,7 +68,8 @@ def build_windows(sdk_package, output):
             "标题栏图钉位于最小化按钮左侧，蓝色直立表示置顶开启，灰色倾斜表示关闭。\n"
             "点击下方标签展开内容，再点同一标签收起。复制后点回目标输入框粘贴。\n"
             "Ctrl+Alt+F 唤出或隐藏浮窗。再次启动同目录的 EXE 会显示已有窗口。\n"
-            "在源码和说明面板用 Ctrl+S 保存工作单，Ctrl+O 打开。文件由你选择，关闭前可复制或保存。\n"
+            "正常关闭时，公式原文保存到程序旁的 FormulaDesk.last-formula.json，下次启动自动恢复。\n"
+            "补充说明请在关闭前复制。最小化或隐藏会保留当前窗口内容。\n"
             "运行时缓存位于 WebView2Data 文件夹。\n"
             "备用网页入口为 app/index.html。退出程序后可删除整个解压目录。\n",
             encoding="utf-8")
@@ -95,7 +96,7 @@ def build_windows(sdk_package, output):
                     ("Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll")]
         command += [str(ROOT / "src/windows" / name) for name in
                     ("Program.cs", "WindowHeight.cs", "WindowMetrics.cs", "PinToggle.cs", "SingleInstance.cs",
-                     "WorksheetStore.cs", "LibraryStore.cs")]
+                     "FormulaStateStore.cs", "LibraryStore.cs")]
         command.append(str(metadata))
         subprocess.run(command, check=True)
         receipt = {"version": version, "sdk": SDK_VERSION, "architecture": "x64", "files": {}}

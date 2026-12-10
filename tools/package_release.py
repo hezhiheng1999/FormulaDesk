@@ -30,7 +30,7 @@ PUBLIC_FILES = {
     "src/library.js", "src/library-ui.js", "src/matrix.js",
     "src/windows/Program.cs", "src/windows/WindowHeight.cs", "src/windows/app.manifest", "src/windows/app.config",
     "src/windows/CreateIcon.cs", "src/windows/PinToggle.cs", "src/windows/WindowMetrics.cs",
-    "src/windows/SingleInstance.cs", "src/windows/WorksheetStore.cs", "src/windows/LibraryStore.cs",
+    "src/windows/SingleInstance.cs", "src/windows/FormulaStateStore.cs", "src/windows/LibraryStore.cs",
     "tools/build_windows.py", "tests/test_windows.py", "tests/desktop.test.js",
     "checks/check_bundle.py", "checks/preview.py",
     "tests/core.test.js", "tests/examples.test.js", "tests/test_build.py", "tests/test_release.py",

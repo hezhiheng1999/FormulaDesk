@@ -14,7 +14,7 @@
   leaveTip.replaceChildren();
   const leaveHeading = document.createElement("strong");
   leaveHeading.textContent = "保留输入";
-  leaveTip.append(leaveHeading, "　Ctrl+S 保存工作单，Ctrl+O 打开。Ctrl+Alt+F 唤出或隐藏窗口。关闭前请复制或保存需要保留的内容。");
+  leaveTip.append(leaveHeading, "　正常关闭时保存公式，下次启动自动恢复。补充说明请在关闭前复制。Ctrl+Alt+F 唤出或隐藏窗口。");
   const foot = editor.querySelector(".editor-foot");
   foot.prepend(editor.querySelector(".editor-actions"));
   for (const button of editor.querySelectorAll(".formula-tools button")) {
@@ -30,29 +30,6 @@
   noteHeading.querySelector("label span").remove();
   noteHeading.append(document.getElementById("manual-copy-button"));
   source.prepend(document.getElementById("syntax-status"));
-  const worksheetActions = document.createElement("div");
-  worksheetActions.className = "worksheet-actions";
-  function requestWorksheet(action) { window.chrome.webview.postMessage({ type: "worksheet-" + action }); }
-  for (const [action, label, shortcut] of [["open", "打开工作单…", "Ctrl+O"], ["save", "保存工作单…", "Ctrl+S"]]) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.title = label + " (" + shortcut + ")";
-    button.addEventListener("click", () => requestWorksheet(action));
-    worksheetActions.append(button);
-  }
-  const worksheetResult = document.createElement("p");
-  worksheetResult.className = "worksheet-result";
-  source.append(worksheetActions, worksheetResult);
-  document.addEventListener("keydown", (event) => {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
-        event.isComposing || event.keyCode === 229) return;
-    const key = event.key.toLowerCase();
-    if (key !== "o" && key !== "s") return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) requestWorksheet(key === "o" ? "open" : "save");
-  }, true);
   const panels = { examples, source, help, matrix: document.getElementById("matrix-panel") };
   const bar = document.createElement("nav");
   bar.id = "desktop-tabs";
@@ -118,12 +95,5 @@
   window.chrome.webview.addEventListener("message", (event) => {
     if (event.data?.type === "measure") { previous = ""; report(); }
   });
-  window.FormulaDeskDesktop = Object.freeze({
-    select,
-    worksheetStatus(text) {
-      worksheetResult.textContent = text;
-      if (text) select("source");
-    },
-    dirty(value) { window.chrome.webview.postMessage({ type: "dirty", value }); },
-  });
+  window.FormulaDeskDesktop = Object.freeze({ select });
 })();

@@ -46,9 +46,6 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     byId("library-status").classList.toggle("error", error);
   }
   function dirty() { return Boolean(draft && (formChanged.size || JSON.stringify(draft) !== JSON.stringify(current))); }
-  function notifyDirty() {
-    if (desktop) window.chrome.webview.postMessage({ type: "library-dirty", value: dirty() });
-  }
   function id() { return "user-" + crypto.randomUUID(); }
   function selected(doc = current) { return doc.groups.find((g) => g.id === groupId); }
   function ensureGroup(doc) { if (!selected(doc)) groupId = doc.groups[0]?.id || ""; }
@@ -151,7 +148,6 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     byId("library-page").textContent = (managePage + 1) + " / " + pages + " 页 · " + items.length + " 条";
     byId("library-prev").disabled = !managePage; byId("library-next").disabled = managePage >= pages - 1;
     byId("library-undo").disabled = !undo;
-    notifyDirty();
   }
   function preview() {
     const out = byId("library-preview"), text = byId("library-latex").value;
@@ -180,7 +176,7 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     byId("library-form-content").hidden = mode === "domains";
     byId("library-title").value = form.label ?? form.title;
     byId("library-latex").value = form.latex || ""; byId("library-note").value = form.note || "";
-    preview(); byId("library-title").focus(); notifyDirty();
+    preview(); byId("library-title").focus();
   }
   function applyForm() {
     if (!form) return true;
@@ -206,7 +202,7 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     if (dirty() && !confirm("放弃本轮尚未保存的公式库修改？当前工作区不受影响。")) return;
     draft = null; undo = null; recoveryChosen = false; clearForm();
     byId("library-browse").hidden = false; byId("library-manager").hidden = true;
-    notifyDirty(); renderBrowse();
+    renderBrowse();
   }
   async function run(action) {
     if (busy) return;
@@ -217,7 +213,7 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     catch (error) { status(error.message || "公式库操作未完成。", true); }
     finally {
       busy = false; states.forEach(([el, disabled]) => { if (el.isConnected) el.disabled = disabled; });
-      renderBrowse(); if (draft) updateManager(); notifyDirty();
+      renderBrowse(); if (draft) updateManager();
     }
   }
   function host(action, text, replaceDamaged = false) {
@@ -279,8 +275,8 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     draft = undo.document; recoveryChosen = undo.recoveryChosen; undo = null; updateManager(); status("已撤销最近一次清单操作。");
   };
   byId("library-form").onsubmit = (event) => { event.preventDefault(); applyForm(); };
-  byId("library-form-cancel").onclick = () => { if (discardForm()) notifyDirty(); };
-  for (const field of ["title", "latex", "note"]) byId("library-" + field).oninput = () => { formChanged.add(field); if (field === "latex") preview(); notifyDirty(); };
+  byId("library-form-cancel").onclick = discardForm;
+  for (const field of ["title", "latex", "note"]) byId("library-" + field).oninput = () => { formChanged.add(field); if (field === "latex") preview(); };
   byId("library-reset").onclick = () => { if (!discardForm()) return; offerImport(model.serialize(defaults), "内置库"); };
   byId("library-recover").onclick = () => { if (!discardForm()) return; void run(async () => {
     const result = desktop ? await host("recover") : { text: localStorage.getItem(key + ".backup") };
@@ -309,7 +305,9 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
       status("已导出当前清单。导出备份不等于保存本机库修改。");
     });
   };
-  window.addEventListener("beforeunload", (event) => { if (dirty()) { event.preventDefault(); event.returnValue = ""; } });
+  if (!desktop) window.addEventListener("beforeunload", (event) => {
+    if (dirty()) { event.preventDefault(); event.returnValue = ""; }
+  });
   renderBrowse();
   void run(async () => {
     try {
@@ -319,4 +317,5 @@ window.FormulaDeskLibraryUI = Object.freeze({ init({ snapshot, load }) {
     } catch (error) { damaged = true; status("自定义库未能载入：" + error.message + " 原数据未改动，当前显示内置库；可导入或恢复备份。", true); }
     loaded = true;
   });
+  return { dirty };
 } });

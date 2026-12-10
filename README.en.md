@@ -8,9 +8,9 @@ A portable, offline visual LaTeX editor for AI conversations and documents. Writ
 
 ## Run
 
-**Windows floating window:** download `formuladesk-1.7.0-win-x64.zip` from the [latest release](https://github.com/hezhiheng1999/FormulaDesk/releases/latest), extract it completely to a writable folder, and double-click `FormulaDesk.exe`. Requires Windows 10/11 x64, .NET Framework 4.8 and an existing system WebView2 Runtime. The pin starts enabled. Copy, click the destination input and paste. The separate EXE attachment requires the files from the ZIP and cannot run alone. Runtime cache is stored in the adjacent `WebView2Data` folder. To keep a formula and note, save a worksheet.
+**Windows floating window:** download `formuladesk-1.8.0-win-x64.zip` from the [latest release](https://github.com/hezhiheng1999/FormulaDesk/releases/latest), extract it completely to a writable folder, and double-click `FormulaDesk.exe`. Requires Windows 10/11 x64, .NET Framework 4.8 and an existing system WebView2 Runtime. The pin starts enabled. Copy, click the destination input and paste. The separate EXE attachment requires the files from the ZIP and cannot run alone. Runtime cache is stored in the adjacent `WebView2Data` folder.
 
-**Browser edition:** extract `formuladesk-1.7.0-portable.zip` and open `index.html`. On Windows, `open-formuladesk.cmd` opens it with the default browser. No account, API key, package manager, or background server is required.
+**Browser edition:** extract `formuladesk-1.8.0-portable.zip` and open `index.html`. On Windows, `open-formuladesk.cmd` opens it with the default browser. No account, API key, package manager, or background server is required.
 
 A prepared source ZIP also contains the generated HTML. When cloning the source repository, run `python build.py` using Python 3.10+. Build dependencies are vendored, so the normal build is offline. Node.js 20+ is required only for tests.
 
@@ -25,13 +25,15 @@ The interface is currently in Simplified Chinese. Browser behavior outside the t
 
 If automatic copying is unavailable, select **手动复制** (manual copy), press Ctrl/Command+C, and paste. The application does not read the clipboard to verify its contents. A successful browser API response is not a guarantee of what another application will paste.
 
-The **恢复上次内容** control restores the formula and note after clearing the editor, loading an example, or opening a worksheet. Copy important work before closing or refreshing, or save a worksheet in the Windows edition.
+The **恢复上次内容** control restores the formula and note after clearing the editor or loading an example. Copy important work before closing or refreshing the browser edition.
 
-The library includes editable presets across 12 domains. The coherent-optics domain includes 42 individual relationships, with 30 presets in each other domain. **管理** lets you add formulas by typing, edit preset names/source/notes, rename domains, and reorder entries. Changes are applied together with **保存修改**. Windows stores the library beside the EXE as `FormulaDesk.library.json`; the browser uses origin-local storage. Both can import/export the same JSON backup. Workspace drafts remain separate and are not saved automatically. The **矩阵** button inserts 1–10 rows/columns and provides explicit row/column operations with deletion confirmation, undo/redo and full-content restoration.
+The library includes editable presets across 12 domains. The coherent-optics domain includes 42 individual relationships, with 30 presets in each other domain. **管理** lets you add formulas by typing, edit preset names/source/notes, rename domains, and reorder entries. Changes are applied together with **保存修改**. Windows stores the library beside the EXE as `FormulaDesk.library.json`. The browser uses origin-local storage. Both can import/export the same JSON backup. The **矩阵** button inserts 1–10 rows/columns and provides explicit row/column operations with deletion confirmation, undo/redo and full-content restoration.
 
-## Windows shortcuts and worksheets
+## Windows shortcuts and formula restore
 
-The Windows editor adapts to the display DPI. Ctrl+Alt+F shows or hides the editor. Launching it again from the same folder activates the existing editor for the current user and login session. Ctrl+S and Ctrl+O save and open a local UTF-8 worksheet containing the original LaTeX and note. Each file operation uses a native file picker. The size limit is 1 MiB.
+The Windows editor adapts to the display DPI. Ctrl+Alt+F shows or hides the editor. Launching it again from the same folder activates the existing editor for the current user and login session.
+
+Closing the Windows window saves the original LaTeX to `FormulaDesk.last-formula.json` beside the EXE and restores it on the next launch. The plain-text file holds one formula state, including an empty editor. Copy any notes you want to keep before closing.
 
 ## Boundaries
 

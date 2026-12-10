@@ -9,7 +9,8 @@ FormulaDesk 是可离线使用的可视化 LaTeX 公式输入台。用户希望�
 ## 发布基线与证据
 
 - 仓库：[hezhiheng1999/FormulaDesk](https://github.com/hezhiheng1999/FormulaDesk)，默认分支 main。
-- 当前版本 [v1.7.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.7.0) 对应 FD-006 的多行公式编辑、空位排版修复及 42 条相干光通信预设。验证与发布记录见[任务管理](tasks.md)。
+- [v1.8.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.8.0) 对应 FD-007。Windows 浮窗在正常关窗时保存公式原文，下次启动自动恢复。验证与发布记录见[任务管理](tasks.md)。
+- [v1.7.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.7.0) 对应 FD-006 的多行公式编辑、空位排版修复及 42 条相干光通信预设。
 - [v1.6.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.6.0) 完成 FD-005 的可编辑公式库与矩阵输入。
 - [v1.5.1](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.5.1) 修复 FD-004 的数学键盘首键、切换附加面板后输入以及清空时的浮窗抖动。[测试说明](testing.md)
 - [v1.5.0](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.5.0) 完成 FD-003 的 DPI 适配、单实例快捷唤出、手动工作单和四页键盘等高。
@@ -28,7 +29,7 @@ FormulaDesk 是可离线使用的可视化 LaTeX 公式输入台。用户希望�
 |---|---|
 | src/core.js | 输入规范化、资源边界、复制文本；可独立测试 |
 | src/app.js | MathLive、源码同步、恢复、剪贴板和焦点 |
-| src/desktop.js / src/windows/ | 桌面面板、DPI 和窗口状态、WebView2 宿主、单实例与热键、手动工作单 |
+| src/desktop.js / src/windows/ | 桌面面板、DPI 和窗口状态、WebView2 宿主、单实例与热键、关窗保存公式 |
 | src/examples.js | 按使用领域组织的常用公式示例 |
 | src/template.html / src/app.css | 页面结构、布局和无障碍标签 |
 | vendor/ / dependency-receipt.json | 固定依赖、20 个字体和完整性清单 |
@@ -56,7 +57,7 @@ FormulaDesk 是可离线使用的可视化 LaTeX 公式输入台。用户希望�
 - 公式和说明各最多 10000 个 JavaScript 字符单位；显式分组与连续控制指令各限制 64。超限保留原文并暂停相应操作。
 - 未完成/未知指令保留原始源码并暂停预览，在长度等保护允许时可复制原文；链接和 HTML 扩展不进入可视化排版器。
 - 自动复制防重入、记录点击时内容；失败选择文本供手动复制。不自动读取剪贴板。
-- 清空、示例替换和异常粘贴之前的公式与说明可单步恢复；不保存永久草稿。
+- 清空、示例替换和异常粘贴之前的公式与说明可单步恢复。Windows 浮窗正常关窗时保存最近一份公式原文。
 - 排版组件缺失时仍可编辑和复制源码。编辑区内包含复制操作，示例按领域分页；源码与说明默认收起，需要修复源码时自动展开。展开后宽窗口并列源码与说明，窄窗口上下排列。
 - 同源 iframe 内使用 initVirtualKeyboardInCurrentBrowsingContext；完成公式后的 Tab 不应困在编辑器中。
 

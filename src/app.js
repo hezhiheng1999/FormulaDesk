@@ -34,6 +34,7 @@
   let revision = 0;
   let previous = null;
   let safeToLeave = true;
+  let copiedNote = "";
   let manualRevision = -1;
   let manualIncludesNote = false;
   let sourceWarning = "";
@@ -47,7 +48,6 @@
   function message(text, type = "") {
     status.textContent = text;
     status.className = "copy-status" + (type ? " " + type : "");
-    if (desktop) desktop.dirty(!safeToLeave);
   }
 
   if (!core) {
@@ -97,7 +97,6 @@
 
   function changed() {
     revision += 1;
-    if (desktop) desktop.worksheetStatus("");
     safeToLeave = source.value === "" && note.value === "";
     manualCopy.hidden = true;
     refreshControls();
@@ -330,11 +329,10 @@
     message("源码已保留。请检查预览和提示后再复制。");
   }
 
-  function replaceContents(value, reason, saved = false) {
-    if (saved || source.value !== "" || note.value !== "") previous = snapshot();
+  function replaceContents(value, reason) {
+    if (source.value !== "" || note.value !== "") previous = snapshot();
     setContents(value);
     changed();
-    if (saved) safeToLeave = true;
     renderSource();
     message(reason + (previous ? " 可点“恢复上次内容”撤销这次替换。" : ""));
   }
@@ -389,6 +387,7 @@
       await navigator.clipboard.writeText(text);
       if (capturedRevision === revision) {
         safeToLeave ||= coversCurrentWork;
+        if (desktop && includeNote) copiedNote = snapshot().note;
         message("已完成复制请求，请粘贴检查。若未粘贴出内容，请使用“手动复制”。", "success");
       } else {
         message("已复制点击时的内容；当前输入已更改，请按需要重新复制。");
@@ -678,7 +677,7 @@
   deleteSlotButton.addEventListener("click", () => { if (deleteSelectedSlot()) mf.focus(); });
   newLineButton.addEventListener("click", () => { if (insertLine()) mf.focus(); });
   deleteLineButton.addEventListener("click", () => { if (deleteLine(false)) mf.focus(); });
-  window.FormulaDeskLibraryUI.init({ snapshot, load(example) {
+  const library = window.FormulaDeskLibraryUI.init({ snapshot, load(example) {
     replaceContents(example, "已载入“" + example.title + "”。");
     if (previewEditable && mf) mf.focus();
   } });
@@ -710,7 +709,10 @@
   latexButton.addEventListener("click", () => { void copy(false); });
   manualButton.addEventListener("click", manual);
   manualText.addEventListener("copy", () => {
-    if (manualRevision === revision && manualIncludesNote && manualText.selectionStart === 0 && manualText.selectionEnd === manualText.value.length && manualText.value.length > 0) safeToLeave = true;
+    if (manualRevision === revision && manualIncludesNote && manualText.selectionStart === 0 && manualText.selectionEnd === manualText.value.length && manualText.value.length > 0) {
+      safeToLeave = true;
+      if (desktop) copiedNote = snapshot().note;
+    }
     message("已触发手动复制，请在目标输入框粘贴检查。", "success");
   });
   document.addEventListener("keydown", (event) => {
@@ -720,41 +722,43 @@
     }
   });
   window.addEventListener("beforeunload", (event) => {
-    if (!safeToLeave && (source.value !== "" || note.value !== "")) {
+    if (!desktop && !safeToLeave && (source.value !== "" || note.value !== "")) {
       event.preventDefault();
       event.returnValue = "";
     }
   });
 
-  if (desktop) {
-    window.FormulaDeskWorkspace = Object.freeze({ getSnapshot: () => ({ ...snapshot(), revision }) });
-    window.chrome.webview.addEventListener("message", ({ data }) => {
-      if (!data || !Number.isSafeInteger(data.revision) || data.revision < 0) return;
-      let result;
-      if (data.type === "worksheet-saved") {
-        if (data.revision === revision) {
-          safeToLeave = true;
-          result = "工作单已保存。";
-        } else result = "已保存选择文件时的内容。当前修改请再次保存。";
-      } else if (data.type === "worksheet-opened" && typeof data.latex === "string" && typeof data.note === "string") {
-        if (data.revision !== revision) result = "打开期间输入已更改。请重新打开工作单。";
-        else {
-          result = "已打开工作单。可点“恢复上次内容”找回替换前的公式和说明。";
-          replaceContents(data, "", true);
-        }
-      } else return;
-      desktop.worksheetStatus(result);
-      message(result);
-    });
+  function startEditor() {
+    source.disabled = false;
+    renderSource();
+    message("先编辑公式，再复制。");
+    if (desktop && keyboard && previewEditable) {
+      keyboardContainer.hidden = false;
+      mf.focus();
+      keyboard.show();
+    }
   }
 
-  source.disabled = false;
-  renderSource();
-  message("先编辑公式，再复制。");
-  if (desktop && keyboard && previewEditable) {
-    keyboardContainer.hidden = false;
-    mf.focus();
-    keyboard.show();
-  }
+  if (!desktop) { startEditor(); return; }
+
+  const workspace = document.querySelector(".workspace");
+  const bridge = window.chrome.webview;
+  workspace.inert = true;
+  bridge.addEventListener("message", function restoreFormula({ data }) {
+    if (data?.type !== "last-formula-result") return;
+    bridge.removeEventListener("message", restoreFormula);
+    if (typeof data.latexJson === "string") setLatex(JSON.parse(data.latexJson));
+    workspace.inert = false;
+    startEditor();
+    window.FormulaDeskClose = Object.freeze({ capture() {
+      const { latex, note: description } = snapshot();
+      return {
+        latexJson: JSON.stringify(latex),
+        noteDirty: description !== "" && description !== copiedNote,
+        libraryDirty: library.dirty(),
+      };
+    } });
+  });
+  bridge.postMessage({ type: "last-formula-load" });
 })();
 

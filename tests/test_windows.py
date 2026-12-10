@@ -23,8 +23,8 @@ def compile_check(directory, program, sources, references=()):
 
 
 class WindowsBuildTests(unittest.TestCase):
-    @unittest.skipUnless(os.name == "nt", "Windows worksheet I/O")
-    def test_worksheet_format_limits_and_atomic_replacement(self):
+    @unittest.skipUnless(os.name == "nt", "Windows formula state I/O")
+    def test_last_formula_round_trip_and_atomic_replacement(self):
         with tempfile.TemporaryDirectory() as directory:
             exe = compile_check(directory, r'''
 using System;
@@ -34,50 +34,36 @@ using FormulaDesk;
 class Check {
     static void Reject(Action action) {
         try { action(); } catch (InvalidDataException) { return; }
-        throw new Exception("invalid worksheet accepted");
+        throw new Exception("invalid formula record accepted");
     }
     static void Main(string[] args) {
-        string path = Path.Combine(args[0], "test.fdesk.json");
-        string latex = " \\\\frac{1}{\r\n$x$ </script> /Date(0)/ ";
-        string note = "中文\n𝛼\t\0\r";
-        WorksheetStore.WriteAtomic(path, new WorksheetDocument(latex, note));
-        var read = WorksheetStore.Read(path);
-        if (read.Latex != latex || read.Note != note) throw new Exception("raw text changed");
-        string empty = WorksheetStore.Serialize(new WorksheetDocument("", ""));
-        var valid = "{\"note\":\"\",\"latex\":\"\",\"version\":1,\"format\":\"formuladesk-worksheet\"}";
-        if (WorksheetStore.Deserialize(valid).Latex != "" || WorksheetStore.Deserialize(empty).Note != "")
-            throw new Exception("empty document");
-        foreach (string bad in new [] { "{}", "null", valid + " x", valid.Replace("1,", "1.0,"),
-            valid.Replace("1,", "\"1\","), valid.Replace("1,", "2,"), valid.Replace("1,", "true,"),
-            valid.Replace("worksheet", "other"), valid.Replace("\"latex\":\"\"", "\"latex\":null"),
-            valid.Replace("\"note\":\"\",", ""), valid.Replace("\"note\":\"\"", "\"note\":\"\\q\""),
-            valid.Replace("\"note\":\"\"", "\"note\":\"a\nb\""), valid.Replace("\"note\"", "'note'"),
-            valid.Replace("\"note\":\"\"", "\"note\":\"\\u041\0\""),
-            valid.Replace("\"note\"", "\"note\":\"duplicate\",\"note\""), valid.Replace("}", ",}"),
-            valid.Replace("}", ",\"other\":5}") })
-            Reject(() => WorksheetStore.Deserialize(bad));
+        string path = Path.Combine(args[0], "FormulaDesk.last-formula.json");
+        const string latexJson = "\" \\\\frac{1}{\\r\\n中文𝛼\\u0000\\ud800 </script> /Date(0)/ \"";
+        if (FormulaStateStore.Read(path) != null) throw new Exception("missing is not empty");
+        FormulaStateStore.WriteAtomic(path, latexJson);
+        if (FormulaStateStore.Read(path) != latexJson) throw new Exception("raw text changed");
+        FormulaStateStore.WriteAtomic(path, "\"\"");
+        if (FormulaStateStore.Read(path) != "\"\"") throw new Exception("clear did not replace previous formula");
         var utf8 = new UTF8Encoding(false);
-        int fill = 1048576 - utf8.GetByteCount(valid);
-        string atLimit = valid.Replace("\"latex\":\"\"", "\"latex\":\"" + new string('x', fill) + "\"");
-        File.WriteAllText(path, atLimit, utf8);
-        if (WorksheetStore.Read(path).Latex.Length != fill) throw new Exception("exact limit");
-        File.AppendAllText(path, " ", utf8);
-        Reject(() => WorksheetStore.Read(path));
+        foreach (string bad in new [] { "", "null", "{}", "\"a\" \"b\"", "\"\\q\"", "\"a\nb\"", "\"\\u123\"" }) {
+            File.WriteAllText(path, bad, utf8);
+            Reject(() => FormulaStateStore.Read(path));
+        }
         File.WriteAllBytes(path, new byte[] { 0xc3, 0x28 });
-        Reject(() => WorksheetStore.Read(path));
-        var old = new WorksheetDocument("old", "");
-        WorksheetStore.WriteAtomic(path, old);
-        try { WorksheetStore.WriteAtomic(path, new WorksheetDocument("new", ""), false); throw new Exception("unconfirmed overwrite"); }
-        catch (IOException) {}
-        Reject(() => WorksheetStore.WriteAtomic(path, new WorksheetDocument(new string('x', 1048576), "")));
+        Reject(() => FormulaStateStore.Read(path));
+        string atLimit = "\"" + new string('x', 1048574) + "\"";
+        FormulaStateStore.WriteAtomic(path, atLimit);
+        if (FormulaStateStore.Read(path) != atLimit) throw new Exception("exact limit");
+        Reject(() => FormulaStateStore.WriteAtomic(path, atLimit.Insert(1, "x")));
+        FormulaStateStore.WriteAtomic(path, "\"old\"");
         using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read)) {
-            try { WorksheetStore.WriteAtomic(path, new WorksheetDocument("new", "")); throw new Exception("lock ignored"); }
+            try { FormulaStateStore.WriteAtomic(path, "\"new\""); throw new Exception("lock ignored"); }
             catch (IOException) {}
         }
-        if (WorksheetStore.Read(path).Latex != "old" || Directory.GetFiles(args[0], "*.tmp").Length != 0)
+        if (FormulaStateStore.Read(path) != "\"old\"" || Directory.GetFiles(args[0], "*.tmp").Length != 0)
             throw new Exception("old target or temporary file");
     }
-}''', ["WorksheetStore.cs"])
+}''', ["FormulaStateStore.cs"])
             subprocess.run([str(exe), directory], check=True)
 
     @unittest.skipUnless(os.name == "nt", "Windows process coordination")

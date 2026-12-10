@@ -225,10 +225,6 @@ html.desktop { scrollbar-gutter: auto; }
 .desktop .examples-card { padding: 8px 0; }
 .desktop .examples-heading { display: none; }
 .desktop .output-content { padding: 12px; gap: 10px; }
-.desktop .worksheet-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 12px 10px; }
-.desktop .worksheet-actions button { padding: 5px 10px; }
-.desktop .worksheet-result { margin: 0; padding: 0 12px 8px; color: var(--muted); font-size: 12px; }
-.desktop .worksheet-result:empty { display: none; }
 .desktop .note-input, .desktop .source-input { min-height: 104px; }
 .desktop .help-content { border-top: 0; padding: 12px; }
 

@@ -1,22 +1,22 @@
 {
-  "recorded_on": "2026-12-07",
+  "recorded_on": "2026-12-10",
   "project": "FormulaDesk",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "mathlive_version": "0.111.1",
-  "scope": "FD-006 multi-line formula editing, editable empty arguments, nested radical rendering, and 42 coherent-optics presets.",
+  "scope": "FD-007 saves and restores the original LaTeX on normal Windows window close and removes worksheets.",
   "bundle": {
     "file": "index.html",
-    "sha256": "8110f36b688825b6045d68442b5c842e6eb9f2daf92dc6c8270371a116a13898",
-    "bytes": 1439998
+    "sha256": "527dcf02d2187b92f442bdc6c91d606d3b98ff209c85ddd4b82f1ddb026c592b",
+    "bytes": 1437962
   },
   "environment": {
-    "os": "Windows 11 x64",
+    "os": "Windows 11 x64 build 26300",
     "browser": "Edge 158.0.4370.61",
     "native": "WebView2 158.0.4370.61",
     "webview2_sdk": "1.0.4314.35",
     "node": "v24.18.0",
-    "exe_file_version": "1.7.0.0",
-    "exe_sha256": "328ee76175162af2dc9c29a657b1c6045612313633051498ab204ae39459ee8d"
+    "exe_file_version": "1.8.0.0",
+    "exe_sha256": "96e9ac9adda3f56bcc8fda325642483b7febe7949c0145586b52a9299eaaf217"
   },
   "automated": {
     "node_passed": 50,
@@ -26,15 +26,14 @@
     "external_html_assets": 0
   },
   "release_build": {
-    "editor": "Edge and native WebView2: nine nested-edit cases, twelve line-edit cases and six release-review cases per host. Verified source and caret, undo/redo, empty row deletion, matrix boundaries, command arguments across source lines, partial alignment insertion, and row spacing restored by undo.",
-    "rendering": "Six radical-and-slot geometries in each host checked from screenshots. Earlier trial directly verified ordinary fraction slots, selected contrast, horizontal overflow, first keyboard input, and height after clearing.",
-    "catalog": "42 individual coherent-optics relationships reviewed against the C0\u2013C5 curriculum. Every updated item was opened, rendered and copied in both modes, and both clipboard outputs were pasted and compared in both hosts. The total built-in catalog has 372 entries.",
-    "trial_evidence": "Tests on the preceding trial also checked legacy customized-library preservation and native worksheet round-trip including incomplete formulas and multiline notes."
+    "native": "Ten Windows scenarios passed. Complete restart restored original multiline, incomplete, last-edited and empty content. The title-bar button, system close and WM_CLOSE saved. Cancellation, hiding and minimization preserved the earlier record. The independent library and unsaved notes retained their protection. Both clipboard payloads were pasted and compared. A sharing lock preserved the previous record; retry saved. Startup reported a malformed record and offered explicit replacement.",
+    "browser": "Edge opened the standalone local file. Source editing, preview, clear, restore and the leave handler passed. A complete same-profile browser restart had a blank editor and no close-state file.",
+    "trial_evidence": "The user confirmed close and restart using the Windows trial. The released v1.7.0 baseline failed the same multiline restart expectation."
   },
   "limits": [
-    "Interactive results are scoped to Windows 11 with the tested Edge and WebView2 versions. System DPI changes, mixed-monitor movement and other browsers were not retested.",
-    "The tests verify these representative LaTeX structures and curriculum entries."
+    "Interactive results cover Windows 11 and the identified Edge and WebView2 builds.",
+    "Closing during IME composition, system shutdown, and Windows 10 were not retested."
   ],
-  "release_url": "https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.7.0",
+  "release_url": "https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.8.0",
   "remote_ci_url": "https://github.com/hezhiheng1999/FormulaDesk/actions"
 }
