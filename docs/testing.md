@@ -4,6 +4,8 @@ FormulaDesk 1.9.0 使用 MathLive 0.111.1。正式构建的结果和 HTML、EXE 
 
 ## v1.9.0 / FD-008
 
+发布提交 `b1b0040` 的主分支和标签 CI 在重跑未完成的 macOS 作业后均 6/6 通过。Windows ZIP 12 个成员，网页便携 ZIP 5 个成员，源码 ZIP 92 个成员。源码 ZIP 解压后离线重建得到同一 HTML。六个公开附件均完成完整下载，大小、SHA-256 和本地字节全部一致，22 个历史 ZIP 的摘要保持一致。已并排安装 v1.9.0 并从桌面快捷方式实际启动，迁移 v1.8.0 的最近公式记录。[v1.9.0 Release](https://github.com/hezhiheng1999/FormulaDesk/releases/tag/v1.9.0) · [主分支 CI](https://github.com/hezhiheng1999/FormulaDesk/actions/runs/48563785170) · [标签 CI](https://github.com/hezhiheng1999/FormulaDesk/actions/runs/48563785763)
+
 正式构建通过 Node 73/73、Python 28/28、离线构建与成品检查。Windows 11 上的 WebView2 浮窗和独立 Edge 分别通过 9 组和 10 组交互检查。覆盖裸 LaTeX、Markdown 列表与正文混排、转义定界符、矩阵、未闭合参数保留、窄窗滚动、原有编辑操作和重启行为。试用阶段另做过源码复制回读。正式版保持 v1.8.0 的关窗恢复范围，只保存主公式。
 
 裸公式推断采用保守规则。逐条检查 372 个内置公式时，369 个可作为完整片段自动识别。剩余 3 个包含连续字母相乘的写法，可使用完整数学定界符排版。交互验证覆盖 Windows 11 和 Edge/WebView2 158.0.4370.61。
